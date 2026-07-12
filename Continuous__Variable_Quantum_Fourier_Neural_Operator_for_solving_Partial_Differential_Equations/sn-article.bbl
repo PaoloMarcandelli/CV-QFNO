@@ -1,0 +1,880 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{51}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{LeVeque}{2007}]{leveque2007}
+\begin{bbook}
+\bauthor{\bsnm{LeVeque}, \binits{R.J.}}:
+\bbtitle{Finite Difference Methods for Ordinary and Partial Differential
+  Equations},
+(\byear{2007})
+\end{bbook}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Tadmor}{2012}]{tadmor2012review}
+\begin{barticle}
+\bauthor{\bsnm{Tadmor}, \binits{E.}}:
+\batitle{A review of numerical methods for nonlinear partial differential
+  equations}.
+\bjtitle{Bulletin of the American Mathematical Society}
+\bvolume{49}(\bissue{4}),
+\bfpage{507}--\blpage{554}
+(\byear{2012})
+\end{barticle}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2022}]{liu2022fem}
+\begin{barticle}
+\bauthor{\bsnm{Liu}, \binits{W.K.}}, \betal:
+\batitle{Eighty years of the finite element method: Birth, evolution, and
+  future}.
+\bjtitle{Archives of Computational Methods in Engineering}
+\bvolume{29},
+\bfpage{4431}--\blpage{4479}
+(\byear{2022})
+\doiurl{10.1007/s11831-022-09740-9}
+\end{barticle}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Raissi et~al.}{2019}]{raissi2019pinn}
+\begin{barticle}
+\bauthor{\bsnm{Raissi}, \binits{M.}},
+\bauthor{\bsnm{Perdikaris}, \binits{P.}},
+\bauthor{\bsnm{Karniadakis}, \binits{G.E.}}:
+\batitle{Physics-informed neural networks: A deep learning framework for
+  solving forward and inverse problems involving nonlinear partial differential
+  equations}.
+\bjtitle{Journal of Computational Physics}
+\bvolume{378},
+\bfpage{686}--\blpage{707}
+(\byear{2019})
+\doiurl{10.1016/j.jcp.2018.10.045}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Lu et~al.}{2021}]{lu2021deeponet}
+\begin{barticle}
+\bauthor{\bsnm{Lu}, \binits{L.}},
+\bauthor{\bsnm{Jin}, \binits{P.}},
+\bauthor{\bsnm{Pang}, \binits{G.}},
+\bauthor{\bsnm{Zhang}, \binits{Z.}},
+\bauthor{\bsnm{Karniadakis}, \binits{G.E.}}:
+\batitle{Learning nonlinear operators via deeponet based on the universal
+  approximation theorem of operators}.
+\bjtitle{Nature Machine Intelligence}
+\bvolume{3}(\bissue{3}),
+\bfpage{218}--\blpage{229}
+(\byear{2021})
+\doiurl{10.1038/s42256-021-00302-5}
+\end{barticle}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Li et~al.}{2021}]{li2021fno}
+\begin{botherref}
+\oauthor{\bsnm{Li}, \binits{Z.}},
+\oauthor{\bsnm{Kovachki}, \binits{N.}},
+\oauthor{\bsnm{Azizzadenesheli}, \binits{K.}}, et al.:
+Fourier neural operator for parametric partial differential equations.
+International Conference on Learning Representations (ICLR)
+(2021)
+\end{botherref}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{E and Yu}{2018}]{E2018}
+\begin{barticle}
+\bauthor{\bsnm{E}, \binits{W.}},
+\bauthor{\bsnm{Yu}, \binits{B.}}:
+\batitle{The deep ritz method: A deep learning-based numerical algorithm for
+  solving variational problems}.
+\bjtitle{Communications in Mathematics and Statistics}
+\bvolume{6}(\bissue{1}),
+\bfpage{1}--\blpage{12}
+(\byear{2018})
+\doiurl{10.1007/s40304-018-0127-z}
+\end{barticle}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Zhu and Zabaras}{2018}]{Zhu_2018}
+\begin{barticle}
+\bauthor{\bsnm{Zhu}, \binits{Y.}},
+\bauthor{\bsnm{Zabaras}, \binits{N.}}:
+\batitle{Bayesian deep convolutional encoder–decoder networks for surrogate
+  modeling and uncertainty quantification}.
+\bjtitle{Journal of Computational Physics}
+\bvolume{366},
+\bfpage{415}--\blpage{447}
+(\byear{2018})
+\doiurl{10.1016/j.jcp.2018.04.018}
+\end{barticle}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Bar and
+  Sochen}{2019}]{bar2019unsuperviseddeeplearningalgorithm}
+\begin{botherref}
+\oauthor{\bsnm{Bar}, \binits{L.}},
+\oauthor{\bsnm{Sochen}, \binits{N.}}:
+Unsupervised Deep Learning Algorithm for PDE-based Forward and Inverse Problems
+(2019).
+\url{https://arxiv.org/abs/1904.05417}
+\end{botherref}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Pfaff et~al.}{2021}]{meshgraphnets}
+\begin{bchapter}
+\bauthor{\bsnm{Pfaff}, \binits{T.}},
+\bauthor{\bsnm{Fortunato}, \binits{M.}},
+\bauthor{\bsnm{Sanchez-Gonzalez}, \binits{A.}},
+\bauthor{\bsnm{Battaglia}, \binits{P.W.}}:
+\bctitle{Learning mesh-based simulation with graph networks}.
+In: \bbtitle{International Conference on Learning Representations (ICLR)}
+(\byear{2021})
+\end{bchapter}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Kovachki et~al.}{2023}]{JMLR:v24:21-1524}
+\begin{barticle}
+\bauthor{\bsnm{Kovachki}, \binits{N.}},
+\bauthor{\bsnm{Li}, \binits{Z.}},
+\bauthor{\bsnm{Liu}, \binits{B.}},
+\bauthor{\bsnm{Azizzadenesheli}, \binits{K.}},
+\bauthor{\bsnm{Bhattacharya}, \binits{K.}},
+\bauthor{\bsnm{Stuart}, \binits{A.}},
+\bauthor{\bsnm{Anandkumar}, \binits{A.}}:
+\batitle{Neural operator: Learning maps between function spaces with
+  applications to pdes}.
+\bjtitle{Journal of Machine Learning Research}
+\bvolume{24}(\bissue{89}),
+\bfpage{1}--\blpage{97}
+(\byear{2023})
+\end{barticle}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Li
+  et~al.}{2020}]{li2020multipolegraphneuraloperator}
+\begin{botherref}
+\oauthor{\bsnm{Li}, \binits{Z.}},
+\oauthor{\bsnm{Kovachki}, \binits{N.}},
+\oauthor{\bsnm{Azizzadenesheli}, \binits{K.}},
+\oauthor{\bsnm{Liu}, \binits{B.}},
+\oauthor{\bsnm{Bhattacharya}, \binits{K.}},
+\oauthor{\bsnm{Stuart}, \binits{A.}},
+\oauthor{\bsnm{Anandkumar}, \binits{A.}}:
+Multipole Graph Neural Operator for Parametric Partial Differential Equations
+(2020).
+\url{https://arxiv.org/abs/2006.09535}
+\end{botherref}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Li
+  et~al.}{2023}]{li2023physicsinformedneuraloperatorlearning}
+\begin{botherref}
+\oauthor{\bsnm{Li}, \binits{Z.}},
+\oauthor{\bsnm{Zheng}, \binits{H.}},
+\oauthor{\bsnm{Kovachki}, \binits{N.}},
+\oauthor{\bsnm{Jin}, \binits{D.}},
+\oauthor{\bsnm{Chen}, \binits{H.}},
+\oauthor{\bsnm{Liu}, \binits{B.}},
+\oauthor{\bsnm{Azizzadenesheli}, \binits{K.}},
+\oauthor{\bsnm{Anandkumar}, \binits{A.}}:
+Physics-Informed Neural Operator for Learning Partial Differential Equations
+(2023).
+\url{https://arxiv.org/abs/2111.03794}
+\end{botherref}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Zhong and Meidani}{2024}]{zhong2024pigano}
+\begin{botherref}
+\oauthor{\bsnm{Zhong}, \binits{W.}},
+\oauthor{\bsnm{Meidani}, \binits{H.}}:
+Physics-informed geometry-aware neural operator.
+arXiv preprint arXiv:2408.01600
+(2024).
+Preprint
+\end{botherref}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Eshaghi et~al.}{2025}]{eshaghi2025vino}
+\begin{barticle}
+\bauthor{\bsnm{Eshaghi}, \binits{M.S.}},
+\bauthor{\bsnm{Anitescu}, \binits{C.}},
+\bauthor{\bsnm{Thombre}, \binits{M.}},
+\bauthor{\bsnm{Wang}, \binits{Y.}},
+\bauthor{\bsnm{Zhuang}, \binits{X.}},
+\bauthor{\bsnm{Rabczuk}, \binits{T.}}:
+\batitle{Variational physics-informed neural operator (vino) for solving
+  partial differential equations}.
+\bjtitle{Computer Methods in Applied Mechanics and Engineering}
+\bvolume{437},
+\bfpage{117785}
+(\byear{2025})
+\doiurl{10.1016/j.cma.2025.117785}
+\end{barticle}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Marcandelli
+  et~al.}{2026}]{marcandelli2026unsupervisedphysicsinformedoperatorlearning}
+\begin{botherref}
+\oauthor{\bsnm{Marcandelli}, \binits{P.}},
+\oauthor{\bsnm{Mathur}, \binits{N.}},
+\oauthor{\bsnm{Markidis}, \binits{S.}},
+\oauthor{\bsnm{Siena}, \binits{M.}},
+\oauthor{\bsnm{Mariani}, \binits{S.}}:
+Unsupervised Physics-Informed Operator Learning through Multi-Stage Curriculum
+  Training
+(2026).
+\url{https://arxiv.org/abs/2602.02264}
+\end{botherref}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Kontolati et~al.}{2023}]{KONTOLATI2023112008}
+\begin{barticle}
+\bauthor{\bsnm{Kontolati}, \binits{K.}},
+\bauthor{\bsnm{Goswami}, \binits{S.}},
+\bauthor{\bsnm{Shields}, \binits{M.D.}},
+\bauthor{\bsnm{Karniadakis}, \binits{G.E.}}:
+\batitle{On the influence of over-parameterization in manifold based surrogates
+  and deep neural operators}.
+\bjtitle{Journal of Computational Physics}
+\bvolume{479},
+\bfpage{112008}
+(\byear{2023})
+\doiurl{10.1016/j.jcp.2023.112008}
+\end{barticle}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Cooley and Tukey}{1965}]{cooleytukey1965}
+\begin{barticle}
+\bauthor{\bsnm{Cooley}, \binits{J.W.}},
+\bauthor{\bsnm{Tukey}, \binits{J.W.}}:
+\batitle{An algorithm for the machine calculation of complex fourier series}.
+\bjtitle{Mathematics of Computation}
+\bvolume{19}(\bissue{90}),
+\bfpage{297}--\blpage{301}
+(\byear{1965})
+\doiurl{10.1090/S0025-5718-1965-0178586-1}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Grady et~al.}{2023}]{GRADY2023105402}
+\begin{barticle}
+\bauthor{\bsnm{Grady}, \binits{T.J.}},
+\bauthor{\bsnm{Khan}, \binits{R.}},
+\bauthor{\bsnm{Louboutin}, \binits{M.}},
+\bauthor{\bsnm{Yin}, \binits{Z.}},
+\bauthor{\bsnm{Witte}, \binits{P.A.}},
+\bauthor{\bsnm{Chandra}, \binits{R.}},
+\bauthor{\bsnm{Hewett}, \binits{R.J.}},
+\bauthor{\bsnm{Herrmann}, \binits{F.J.}}:
+\batitle{Model-parallel fourier neural operators as learned surrogates for
+  large-scale parametric pdes}.
+\bjtitle{Computers \& Geosciences}
+\bvolume{178},
+\bfpage{105402}
+(\byear{2023})
+\doiurl{10.1016/j.cageo.2023.105402}
+\end{barticle}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Xiao et~al.}{2024}]{amfno2024}
+\begin{bchapter}
+\bauthor{\bsnm{Xiao}, \binits{Z.}},
+\bauthor{\bsnm{He}, \binits{Q.}}, \betal:
+\bctitle{Amortized fourier neural operator}.
+In: \bbtitle{Advances in Neural Information Processing Systems}
+(\byear{2024})
+\end{bchapter}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Arioli et~al.}{2024}]{fno_understanding2024}
+\begin{botherref}
+\oauthor{\bsnm{Arioli}, \binits{F.}},
+\oauthor{\bsnm{Lanthaler}, \binits{S.}},
+\oauthor{\bsnm{Mishra}, \binits{S.}}, et al.:
+Toward a better understanding of fourier neural operators.
+arXiv preprint arXiv:2404.07200
+(2024)
+\end{botherref}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Kerenidis and
+  Prakash}{2022}]{kerenidis2022quantummachinelearningsubspace}
+\begin{botherref}
+\oauthor{\bsnm{Kerenidis}, \binits{I.}},
+\oauthor{\bsnm{Prakash}, \binits{A.}}:
+Quantum machine learning with subspace states
+(2022).
+\url{https://arxiv.org/abs/2202.00054}
+\end{botherref}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Johri
+  et~al.}{2020}]{johri2020nearestcentroidclassificationtrapped}
+\begin{botherref}
+\oauthor{\bsnm{Johri}, \binits{S.}},
+\oauthor{\bsnm{Debnath}, \binits{S.}},
+\oauthor{\bsnm{Mocherla}, \binits{A.}},
+\oauthor{\bsnm{Singh}, \binits{A.}},
+\oauthor{\bsnm{Prakash}, \binits{A.}},
+\oauthor{\bsnm{Kim}, \binits{J.}},
+\oauthor{\bsnm{Kerenidis}, \binits{I.}}:
+Nearest Centroid Classification on a Trapped Ion Quantum Computer
+(2020).
+\url{https://arxiv.org/abs/2012.04145}
+\end{botherref}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Ramos-Calderer
+  et~al.}{2021}]{Ramos_Calderer_2021}
+\begin{botherref}
+\oauthor{\bsnm{Ramos-Calderer}, \binits{S.}},
+\oauthor{\bsnm{Pérez-Salinas}, \binits{A.}},
+\oauthor{\bsnm{García-Martín}, \binits{D.}},
+\oauthor{\bsnm{Bravo-Prieto}, \binits{C.}},
+\oauthor{\bsnm{Cortada}, \binits{J.}},
+\oauthor{\bsnm{Planagumà}, \binits{J.}},
+\oauthor{\bsnm{Latorre}, \binits{J.I.}}:
+Quantum unary approach to option pricing.
+Physical Review A
+\textbf{103}(3)
+(2021)
+\doiurl{10.1103/physreva.103.032414}
+\end{botherref}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Xiao et~al.}{2025}]{Xiao2025quantumdeeponet}
+\begin{barticle}
+\bauthor{\bsnm{Xiao}, \binits{P.}},
+\bauthor{\bsnm{Zheng}, \binits{M.}},
+\bauthor{\bsnm{Jiao}, \binits{A.}},
+\bauthor{\bsnm{Yang}, \binits{X.}},
+\bauthor{\bsnm{Lu}, \binits{L.}}:
+\batitle{Quantum {D}eep{ON}et: {N}eural operators accelerated by quantum
+  computing}.
+\bjtitle{{Quantum}}
+\bvolume{9},
+\bfpage{1761}
+(\byear{2025})
+\doiurl{10.22331/q-2025-06-04-1761}
+\end{barticle}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Kerenidis et~al.}{2021}]{orthoNN}
+\begin{botherref}
+\oauthor{\bsnm{Kerenidis}, \binits{I.}},
+\oauthor{\bsnm{Landman}, \binits{J.}},
+\oauthor{\bsnm{Mathur}, \binits{N.}}:
+Classical and Quantum Algorithms for Orthogonal Neural Networks
+(2021)
+\end{botherref}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{Mathur et~al.}{2021}]{medicalimage}
+\begin{botherref}
+\oauthor{\bsnm{Mathur}, \binits{N.}},
+\oauthor{\bsnm{Landman}, \binits{J.}},
+\oauthor{\bsnm{Li}, \binits{Y.}},
+\oauthor{\bsnm{Strahm}, \binits{M.}},
+\oauthor{\bsnm{Kazdaghli}, \binits{S.}},
+\oauthor{\bsnm{Prakash}, \binits{A.}},
+\oauthor{\bsnm{Kerenidis}, \binits{I.}}:
+Medical image classification via quantum neural networks
+(2021)
+\end{botherref}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Landman et~al.}{2022}]{Landman_2022}
+\begin{barticle}
+\bauthor{\bsnm{Landman}, \binits{J.}},
+\bauthor{\bsnm{Mathur}, \binits{N.}},
+\bauthor{\bsnm{Li}, \binits{Y.Y.}},
+\bauthor{\bsnm{Strahm}, \binits{M.}},
+\bauthor{\bsnm{Kazdaghli}, \binits{S.}},
+\bauthor{\bsnm{Prakash}, \binits{A.}},
+\bauthor{\bsnm{Kerenidis}, \binits{I.}}:
+\batitle{Quantum methods for neural networks and application to medical image
+  classification}.
+\bjtitle{Quantum}
+\bvolume{6},
+\bfpage{881}
+(\byear{2022})
+\doiurl{10.22331/q-2022-12-22-881}
+\end{barticle}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{Cherrat et~al.}{2024}]{Cherrat_2024}
+\begin{barticle}
+\bauthor{\bsnm{Cherrat}, \binits{E.A.}},
+\bauthor{\bsnm{Kerenidis}, \binits{I.}},
+\bauthor{\bsnm{Mathur}, \binits{N.}},
+\bauthor{\bsnm{Landman}, \binits{J.}},
+\bauthor{\bsnm{Strahm}, \binits{M.}},
+\bauthor{\bsnm{Li}, \binits{Y.Y.}}:
+\batitle{Quantum vision transformers}.
+\bjtitle{Quantum}
+\bvolume{8},
+\bfpage{1265}
+(\byear{2024})
+\doiurl{10.22331/q-2024-02-22-1265}
+\end{barticle}
+\endbibitem
+
+%%% 30
+\bibitem[\protect\citeauthoryear{Li et~al.}{2021}]{li2021orthogonalDNN}
+\begin{barticle}
+\bauthor{\bsnm{Li}, \binits{S.}},
+\bauthor{\bsnm{Jia}, \binits{K.}},
+\bauthor{\bsnm{Wen}, \binits{Y.}},
+\bauthor{\bsnm{Liu}, \binits{T.}},
+\bauthor{\bsnm{Tao}, \binits{D.}}:
+\batitle{Orthogonal deep neural networks}.
+\bjtitle{IEEE Transactions on Pattern Analysis and Machine Intelligence}
+\bvolume{43}(\bissue{4}),
+\bfpage{1352}--\blpage{1368}
+(\byear{2021})
+\doiurl{10.1109/TPAMI.2019.2948352}
+\end{barticle}
+\endbibitem
+
+%%% 31
+\bibitem[\protect\citeauthoryear{Wang et~al.}{2020}]{wang2020orthogonalCNN}
+\begin{bchapter}
+\bauthor{\bsnm{Wang}, \binits{J.}},
+\bauthor{\bsnm{Chen}, \binits{Y.}},
+\bauthor{\bsnm{Chakraborty}, \binits{R.}},
+\bauthor{\bsnm{Yu}, \binits{S.X.}}:
+\bctitle{Orthogonal convolutional neural networks}.
+In: \bbtitle{Proceedings of the IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR)},
+pp. \bfpage{11502}--\blpage{11512}
+(\byear{2020}).
+\doiurl{10.1109/CVPR42600.2020.01152}
+\end{bchapter}
+\endbibitem
+
+%%% 32
+\bibitem[\protect\citeauthoryear{Monbroussou
+  et~al.}{2025}]{Monbroussou2025trainability}
+\begin{barticle}
+\bauthor{\bsnm{Monbroussou}, \binits{L.}},
+\bauthor{\bsnm{Mamon}, \binits{E.Z.}},
+\bauthor{\bsnm{Landman}, \binits{J.}},
+\bauthor{\bsnm{Grilo}, \binits{A.B.}},
+\bauthor{\bsnm{Kukla}, \binits{R.}},
+\bauthor{\bsnm{Kashefi}, \binits{E.}}:
+\batitle{Trainability and {E}xpressivity of {H}amming-{W}eight {P}reserving
+  {Q}uantum {C}ircuits for {M}achine {L}earning}.
+\bjtitle{{Quantum}}
+\bvolume{9},
+\bfpage{1745}
+(\byear{2025})
+\doiurl{10.22331/q-2025-05-15-1745}
+\end{barticle}
+\endbibitem
+
+%%% 33
+\bibitem[\protect\citeauthoryear{Jain et~al.}{2024}]{jain2024qfno}
+\begin{barticle}
+\bauthor{\bsnm{Jain}, \binits{N.}},
+\bauthor{\bsnm{Landman}, \binits{J.}},
+\bauthor{\bsnm{Mathur}, \binits{N.}},
+\bauthor{\bsnm{Kerenidis}, \binits{I.}}:
+\batitle{Quantum fourier networks for solving parametric pdes}.
+\bjtitle{Quantum Science and Technology}
+\bvolume{9}(\bissue{3}),
+\bfpage{035026}
+(\byear{2024})
+\end{barticle}
+\endbibitem
+
+%%% 34
+\bibitem[\protect\citeauthoryear{Pfeffer}{2023}]{pfeffer2023multidimensionalquantumfouriertransformation}
+\begin{botherref}
+\oauthor{\bsnm{Pfeffer}, \binits{P.}}:
+Multidimensional Quantum Fourier Transformation
+(2023).
+\url{https://arxiv.org/abs/2301.13835}
+\end{botherref}
+\endbibitem
+
+%%% 35
+\bibitem[\protect\citeauthoryear{Marcandelli
+  et~al.}{2025}]{marcandelli2025phqfno}
+\begin{botherref}
+\oauthor{\bsnm{Marcandelli}, \binits{P.}},
+\oauthor{\bsnm{He}, \binits{Y.}},
+\oauthor{\bsnm{Mariani}, \binits{S.}},
+\oauthor{\bsnm{Siena}, \binits{M.}},
+\oauthor{\bsnm{Markidis}, \binits{S.}}:
+Partitioned hybrid quantum fourier neural operators for scientific quantum
+  machine learning.
+arXiv preprint
+(2025)
+\end{botherref}
+\endbibitem
+
+%%% 36
+\bibitem[\protect\citeauthoryear{Foxen et~al.}{2020}]{PhysRevLett.125.120504}
+\begin{barticle}
+\bauthor{\bsnm{Foxen}, \binits{B.}},
+\bauthor{\bsnm{Neill}, \binits{C.}},
+\bauthor{\bsnm{Dunsworth}, \binits{A.}},
+\bauthor{\bsnm{Roushan}, \binits{P.}},
+\bauthor{\bsnm{Chiaro}, \binits{B.}},
+\bauthor{\bsnm{Megrant}, \binits{A.}},
+\bauthor{\bsnm{Kelly}, \binits{J.}},
+\bauthor{\bsnm{Chen}, \binits{Z.}},
+\bauthor{\bsnm{Satzinger}, \binits{K.}},
+\bauthor{\bsnm{Barends}, \binits{R.}},
+\bauthor{\bsnm{Arute}, \binits{F.}},
+\bauthor{\bsnm{Arya}, \binits{K.}},
+\bauthor{\bsnm{Babbush}, \binits{R.}},
+\bauthor{\bsnm{Bacon}, \binits{D.}},
+\bauthor{\bsnm{Bardin}, \binits{J.C.}},
+\bauthor{\bsnm{Boixo}, \binits{S.}},
+\bauthor{\bsnm{Buell}, \binits{D.}},
+\bauthor{\bsnm{Burkett}, \binits{B.}},
+\bauthor{\bsnm{Chen}, \binits{Y.}},
+\bauthor{\bsnm{Collins}, \binits{R.}},
+\bauthor{\bsnm{Farhi}, \binits{E.}},
+\bauthor{\bsnm{Fowler}, \binits{A.}},
+\bauthor{\bsnm{Gidney}, \binits{C.}},
+\bauthor{\bsnm{Giustina}, \binits{M.}},
+\bauthor{\bsnm{Graff}, \binits{R.}},
+\bauthor{\bsnm{Harrigan}, \binits{M.}},
+\bauthor{\bsnm{Huang}, \binits{T.}},
+\bauthor{\bsnm{Isakov}, \binits{S.V.}},
+\bauthor{\bsnm{Jeffrey}, \binits{E.}},
+\bauthor{\bsnm{Jiang}, \binits{Z.}},
+\bauthor{\bsnm{Kafri}, \binits{D.}},
+\bauthor{\bsnm{Kechedzhi}, \binits{K.}},
+\bauthor{\bsnm{Klimov}, \binits{P.}},
+\bauthor{\bsnm{Korotkov}, \binits{A.}},
+\bauthor{\bsnm{Kostritsa}, \binits{F.}},
+\bauthor{\bsnm{Landhuis}, \binits{D.}},
+\bauthor{\bsnm{Lucero}, \binits{E.}},
+\bauthor{\bsnm{McClean}, \binits{J.}},
+\bauthor{\bsnm{McEwen}, \binits{M.}},
+\bauthor{\bsnm{Mi}, \binits{X.}},
+\bauthor{\bsnm{Mohseni}, \binits{M.}},
+\bauthor{\bsnm{Mutus}, \binits{J.Y.}},
+\bauthor{\bsnm{Naaman}, \binits{O.}},
+\bauthor{\bsnm{Neeley}, \binits{M.}},
+\bauthor{\bsnm{Niu}, \binits{M.}},
+\bauthor{\bsnm{Petukhov}, \binits{A.}},
+\bauthor{\bsnm{Quintana}, \binits{C.}},
+\bauthor{\bsnm{Rubin}, \binits{N.}},
+\bauthor{\bsnm{Sank}, \binits{D.}},
+\bauthor{\bsnm{Smelyanskiy}, \binits{V.}},
+\bauthor{\bsnm{Vainsencher}, \binits{A.}},
+\bauthor{\bsnm{White}, \binits{T.C.}},
+\bauthor{\bsnm{Yao}, \binits{Z.}},
+\bauthor{\bsnm{Yeh}, \binits{P.}},
+\bauthor{\bsnm{Zalcman}, \binits{A.}},
+\bauthor{\bsnm{Neven}, \binits{H.}},
+\bauthor{\bsnm{Martinis}, \binits{J.M.}}:
+\batitle{Demonstrating a continuous set of two-qubit gates for near-term
+  quantum algorithms}.
+\bjtitle{Phys. Rev. Lett.}
+\bvolume{125},
+\bfpage{120504}
+(\byear{2020})
+\doiurl{10.1103/PhysRevLett.125.120504}
+\end{barticle}
+\endbibitem
+
+%%% 37
+\bibitem[\protect\citeauthoryear{Marcandelli
+  et~al.}{2026}]{marcandelli2026continuousvariablequantumfourierlayer}
+\begin{botherref}
+\oauthor{\bsnm{Marcandelli}, \binits{P.}},
+\oauthor{\bsnm{Mariani}, \binits{S.}},
+\oauthor{\bsnm{Siena}, \binits{M.}},
+\oauthor{\bsnm{Markidis}, \binits{S.}}:
+A Continuous-Variable Quantum Fourier Layer: Applications to Filtering and PDE
+  Solving
+(2026).
+\url{https://arxiv.org/abs/2603.17847}
+\end{botherref}
+\endbibitem
+
+%%% 38
+\bibitem[\protect\citeauthoryear{Lloyd and Braunstein}{1999}]{Lloyd_1999}
+\begin{barticle}
+\bauthor{\bsnm{Lloyd}, \binits{S.}},
+\bauthor{\bsnm{Braunstein}, \binits{S.L.}}:
+\batitle{Quantum computation over continuous variables}.
+\bjtitle{Physical Review Letters}
+\bvolume{82}(\bissue{8}),
+\bfpage{1784}--\blpage{1787}
+(\byear{1999})
+\doiurl{10.1103/physrevlett.82.1784}
+\end{barticle}
+\endbibitem
+
+%%% 39
+\bibitem[\protect\citeauthoryear{Weedbrook et~al.}{2012}]{Weedbrook_2012}
+\begin{barticle}
+\bauthor{\bsnm{Weedbrook}, \binits{C.}},
+\bauthor{\bsnm{Pirandola}, \binits{S.}},
+\bauthor{\bsnm{García-Patrón}, \binits{R.}},
+\bauthor{\bsnm{Cerf}, \binits{N.J.}},
+\bauthor{\bsnm{Ralph}, \binits{T.C.}},
+\bauthor{\bsnm{Shapiro}, \binits{J.H.}},
+\bauthor{\bsnm{Lloyd}, \binits{S.}}:
+\batitle{Gaussian quantum information}.
+\bjtitle{Reviews of Modern Physics}
+\bvolume{84}(\bissue{2}),
+\bfpage{621}--\blpage{669}
+(\byear{2012})
+\doiurl{10.1103/revmodphys.84.621}
+\end{barticle}
+\endbibitem
+
+%%% 40
+\bibitem[\protect\citeauthoryear{Lau et~al.}{2017}]{Lau_2017}
+\begin{botherref}
+\oauthor{\bsnm{Lau}, \binits{H.-K.}},
+\oauthor{\bsnm{Pooser}, \binits{R.}},
+\oauthor{\bsnm{Siopsis}, \binits{G.}},
+\oauthor{\bsnm{Weedbrook}, \binits{C.}}:
+Quantum machine learning over infinite dimensions.
+Physical Review Letters
+\textbf{118}(8)
+(2017)
+\doiurl{10.1103/physrevlett.118.080501}
+\end{botherref}
+\endbibitem
+
+%%% 41
+\bibitem[\protect\citeauthoryear{Schuld and Killoran}{2019}]{Schuld_2019}
+\begin{botherref}
+\oauthor{\bsnm{Schuld}, \binits{M.}},
+\oauthor{\bsnm{Killoran}, \binits{N.}}:
+Quantum machine learning in feature hilbert spaces.
+Physical Review Letters
+\textbf{122}(4)
+(2019)
+\doiurl{10.1103/physrevlett.122.040504}
+\end{botherref}
+\endbibitem
+
+%%% 42
+\bibitem[\protect\citeauthoryear{Killoran
+  et~al.}{2019}]{killoran2019continuous}
+\begin{barticle}
+\bauthor{\bsnm{Killoran}, \binits{N.}},
+\bauthor{\bsnm{Bromley}, \binits{T.R.}},
+\bauthor{\bsnm{Arrazola}, \binits{J.M.}},
+\bauthor{\bsnm{Schuld}, \binits{M.}},
+\bauthor{\bsnm{Quesada}, \binits{N.}},
+\bauthor{\bsnm{Lloyd}, \binits{S.}}:
+\batitle{Continuous-variable quantum neural networks}.
+\bjtitle{Physical Review Research}
+\bvolume{1}(\bissue{3}),
+\bfpage{033063}
+(\byear{2019})
+\end{barticle}
+\endbibitem
+
+%%% 43
+\bibitem[\protect\citeauthoryear{Rath and
+  Date}{2025}]{rath2025continuousvariablequantumencodingtechniques}
+\begin{botherref}
+\oauthor{\bsnm{Rath}, \binits{M.}},
+\oauthor{\bsnm{Date}, \binits{H.}}:
+Continuous-Variable Quantum Encoding Techniques: A Comparative Study of
+  Embedding Techniques and Their Impact on Machine Learning Performance
+(2025).
+\url{https://arxiv.org/abs/2504.06497}
+\end{botherref}
+\endbibitem
+
+%%% 44
+\bibitem[\protect\citeauthoryear{Markidis}{2022}]{Markidis_2022}
+\begin{botherref}
+\oauthor{\bsnm{Markidis}, \binits{S.}}:
+On physics-informed neural networks for quantum computers.
+Frontiers in Applied Mathematics and Statistics
+\textbf{8}
+(2022)
+\doiurl{10.3389/fams.2022.1036711}
+\end{botherref}
+\endbibitem
+
+%%% 45
+\bibitem[\protect\citeauthoryear{Panichi
+  et~al.}{2025}]{panichi2025quantumphysicsinformedneural}
+\begin{botherref}
+\oauthor{\bsnm{Panichi}, \binits{G.}},
+\oauthor{\bsnm{Corli}, \binits{S.}},
+\oauthor{\bsnm{Prati}, \binits{E.}}:
+Quantum physics informed neural networks for multi-variable partial
+  differential equations
+(2025).
+\url{https://arxiv.org/abs/2503.12244}
+\end{botherref}
+\endbibitem
+
+%%% 46
+\bibitem[\protect\citeauthoryear{Gottesman et~al.}{2001}]{Gottesman_2001}
+\begin{botherref}
+\oauthor{\bsnm{Gottesman}, \binits{D.}},
+\oauthor{\bsnm{Kitaev}, \binits{A.}},
+\oauthor{\bsnm{Preskill}, \binits{J.}}:
+Encoding a qubit in an oscillator.
+Physical Review A
+\textbf{64}(1)
+(2001)
+\doiurl{10.1103/physreva.64.012310}
+\end{botherref}
+\endbibitem
+
+%%% 47
+\bibitem[\protect\citeauthoryear{Cooley and
+  Tukey}{1965}]{d3ea2d52-5ab2-3128-8b80-efb85267295d}
+\begin{barticle}
+\bauthor{\bsnm{Cooley}, \binits{J.W.}},
+\bauthor{\bsnm{Tukey}, \binits{J.W.}}:
+\batitle{An algorithm for the machine calculation of complex fourier series}.
+\bjtitle{Mathematics of Computation}
+\bvolume{19}(\bissue{90}),
+\bfpage{297}--\blpage{301}
+(\byear{1965}).
+Accessed 2026-02-28
+\end{barticle}
+\endbibitem
+
+%%% 48
+\bibitem[\protect\citeauthoryear{Clements
+  et~al.}{2017}]{clements2017optimaldesignuniversalmultiport}
+\begin{botherref}
+\oauthor{\bsnm{Clements}, \binits{W.R.}},
+\oauthor{\bsnm{Humphreys}, \binits{P.C.}},
+\oauthor{\bsnm{Metcalf}, \binits{B.J.}},
+\oauthor{\bsnm{Kolthammer}, \binits{W.S.}},
+\oauthor{\bsnm{Walmsley}, \binits{I.A.}}:
+An Optimal Design for Universal Multiport Interferometers
+(2017).
+\url{https://arxiv.org/abs/1603.08788}
+\end{botherref}
+\endbibitem
+
+%%% 49
+\bibitem[\protect\citeauthoryear{Reck et~al.}{1994}]{Reck1994}
+\begin{barticle}
+\bauthor{\bsnm{Reck}, \binits{M.}},
+\bauthor{\bsnm{Zeilinger}, \binits{A.}},
+\bauthor{\bsnm{Bernstein}, \binits{H.J.}},
+\bauthor{\bsnm{Bertani}, \binits{P.}}:
+\batitle{Experimental realization of any discrete unitary operator}.
+\bjtitle{Phys. Rev. Lett.}
+\bvolume{73},
+\bfpage{58}--\blpage{61}
+(\byear{1994})
+\doiurl{10.1103/PhysRevLett.73.58}
+\end{barticle}
+\endbibitem
+
+%%% 50
+\bibitem[\protect\citeauthoryear{Krantz et~al.}{2019}]{Krantz_2019}
+\begin{botherref}
+\oauthor{\bsnm{Krantz}, \binits{P.}},
+\oauthor{\bsnm{Kjaergaard}, \binits{M.}},
+\oauthor{\bsnm{Yan}, \binits{F.}},
+\oauthor{\bsnm{Orlando}, \binits{T.P.}},
+\oauthor{\bsnm{Gustavsson}, \binits{S.}},
+\oauthor{\bsnm{Oliver}, \binits{W.D.}}:
+A quantum engineer’s guide to superconducting qubits.
+Applied Physics Reviews
+\textbf{6}(2)
+(2019)
+\doiurl{10.1063/1.5089550}
+\end{botherref}
+\endbibitem
+
+%%% 51
+\bibitem[\protect\citeauthoryear{Flamini et~al.}{2018}]{Flamini_2018}
+\begin{barticle}
+\bauthor{\bsnm{Flamini}, \binits{F.}},
+\bauthor{\bsnm{Spagnolo}, \binits{N.}},
+\bauthor{\bsnm{Sciarrino}, \binits{F.}}:
+\batitle{Photonic quantum information processing: a review}.
+\bjtitle{Reports on Progress in Physics}
+\bvolume{82}(\bissue{1}),
+\bfpage{016001}
+(\byear{2018})
+\doiurl{10.1088/1361-6633/aad5b2}
+\end{barticle}
+\endbibitem
+
+\end{thebibliography}

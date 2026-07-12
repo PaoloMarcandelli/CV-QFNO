@@ -1,0 +1,221 @@
+\documentclass{article}
+\usepackage[margin=1.0cm, landscape]{geometry}
+\usepackage{quantikz}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing, positioning, calc}
+
+\begin{document}
+
+%%------------------------------------------------------------------
+%% \CVcircuit{w1}{w2}{w3}{w4}  — with n/m labels (front-left only)
+%%------------------------------------------------------------------
+\newcommand{\CVcircuit}[4]{%
+\begin{quantikz}[row sep={0.6cm,between origins}, column sep=0.5cm]
+\lstick[4]{$n$}
+  & \gate[8][1.6cm]{\mathrm{ENC}}
+  & \gate[4][1.3cm]{\mathrm{QFT}_r}
+  & \qw & \qw
+  & \gate[4][1.3cm]{\mathrm{IQFT}_r}
+  & \meter{} \\
+  & & & & \qw & & \meter{} \\
+  & & & & \qw & & \meter{} \\
+  & & & & \qw & & \meter{} \\[0.5cm]
+\lstick[4]{$m$}
+  &
+  & \gate[4][1.3cm]{\mathrm{QFT}_c}
+  & \qw & #1
+  & \gate[4][1.3cm]{\mathrm{IQFT}_c}
+  & \meter{} \\
+  & & & & #2 & & \meter{} \\
+  & & & & #3 & & \meter{} \\
+  & & & & #4 & & \meter{} \\
+\end{quantikz}%
+}
+
+%%------------------------------------------------------------------
+%% \CVcircuitNL{w1}{w2}{w3}{w4}  — no n/m labels (all other circuits)
+%%------------------------------------------------------------------
+\newcommand{\CVcircuitNL}[4]{%
+\begin{quantikz}[row sep={0.6cm,between origins}, column sep=0.5cm]
+\qw
+  & \gate[8][1.6cm]{\mathrm{ENC}}
+  & \gate[4][1.3cm]{\mathrm{QFT}_r}
+  & \qw & \qw
+  & \gate[4][1.3cm]{\mathrm{IQFT}_r}
+  & \meter{} \\
+  & & & & \qw & & \meter{} \\
+  & & & & \qw & & \meter{} \\
+  & & & & \qw & & \meter{} \\[0.5cm]
+\qw
+  &
+  & \gate[4][1.3cm]{\mathrm{QFT}_c}
+  & \qw & #1
+  & \gate[4][1.3cm]{\mathrm{IQFT}_c}
+  & \meter{} \\
+  & & & & #2 & & \meter{} \\
+  & & & & #3 & & \meter{} \\
+  & & & & #4 & & \meter{} \\
+\end{quantikz}%
+}
+
+%%------------------------------------------------------------------
+%% Layout parameters
+%%------------------------------------------------------------------
+\pgfmathsetmacro{\DX}{9.5}   % depth  offset x
+\pgfmathsetmacro{\DY}{2.8}   % depth  offset y
+\pgfmathsetmacro{\WC}{18.0}  % horizontal distance between left and right columns
+
+\begin{figure}[h]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+
+  %%══════════════════════════════════════════════════════════
+  %% LEFT COLUMN
+  %%══════════════════════════════════════════════════════════
+
+  %% -- LEFT BACK stack (wire k free) ──────────────────────
+  \node[inner sep=0] (b1) at (\DX, \DY)
+    {\CVcircuitNL{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\qw}{\gate{\eta{=}0}}};
+  \node[inner sep=0, below=0.6cm of b1] (bd) {$\vdots$};
+  \node[inner sep=0, below=0.6cm of bd] (b2)
+    {\CVcircuitNL{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\qw}{\gate{\eta{=}0}}};
+
+  \coordinate (bP1) at ([xshift=0.3cm, yshift=-0.30cm]b1.north);
+  \coordinate (bP2) at ([xshift=0.3cm, yshift=-0.35cm]b2.north);
+  \draw[thick] (bP1) -- (bP2);
+  \filldraw (bP1) circle (2.5pt);
+  \filldraw (bP2) circle (2.5pt);
+  \node[above=3pt] at (bP1) {$O(\theta)$};
+
+  %% depth dots
+  \node[font=\Large] at ({0.45*\DX}, {0.45*\DY})
+    {\rotatebox{14}{$\cdots$}};
+
+  %% -- LEFT FRONT stack (wire 1 free) ─────────────────────
+  \node[inner sep=0] (f1) at (0, 0)
+    {\CVcircuit{\qw}{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\gate{\eta{=}0}}};
+  \node[inner sep=0, below=0.6cm of f1] (fd) {$\vdots$};
+  \node[inner sep=0, below=0.6cm of fd] (f2)
+    {\CVcircuit{\qw}{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\gate{\eta{=}0}}};
+
+  \draw[decorate, decoration={brace, amplitude=9pt, mirror}, thick]
+    ([xshift=-0.5cm]f1.north west) -- ([xshift=-0.5cm]f2.south west)
+    node[midway, left=12pt] {$d$};
+
+  \coordinate (fP1) at ([xshift=0.3cm, yshift=-0.30cm]f1.north);
+  \coordinate (fP2) at ([xshift=0.3cm, yshift=-0.35cm]f2.north);
+  \draw[thick] (fP1) -- (fP2);
+  \filldraw (fP1) circle (2.5pt);
+  \filldraw (fP2) circle (2.5pt);
+  \node[above=3pt] at (fP1) {$O(\theta)$};
+
+  %% depth edges (front ↔ back)
+  \draw[gray!55, thin, dashed] (f1.north east) -- (b1.north east);
+  \draw[gray!55, thin, dashed] (f2.south east) -- (b2.south east);
+  \draw[gray!55, thin, dashed] (f1.north west) -- (b1.north west);
+
+  %%══════════════════════════════════════════════════════════
+  %% horizontal dots between left and right columns
+  %%══════════════════════════════════════════════════════════
+  \node[font=\Large] at ({\WC*0.5},          {-1.2}) {$\cdots$};
+  \node[font=\Large] at ({\WC*0.5 + \DX},    {\DY - 1.2}) {$\cdots$};
+
+  %%══════════════════════════════════════════════════════════
+  %% RIGHT COLUMN  (offset by \WC horizontally)
+  %%══════════════════════════════════════════════════════════
+
+  %% -- RIGHT BACK stack (wire k free) ─────────────────────
+  \node[inner sep=0] (rb1) at ({\WC + \DX}, \DY)
+    {\CVcircuitNL{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\qw}{\gate{\eta{=}0}}};
+  \node[inner sep=0, below=0.6cm of rb1] (rbd) {$\vdots$};
+  \node[inner sep=0, below=0.6cm of rbd] (rb2)
+    {\CVcircuitNL{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\qw}{\gate{\eta{=}0}}};
+
+  \coordinate (rbP1) at ([xshift=0.3cm, yshift=-1.5cm]rb1.north);
+  \coordinate (rbP2) at ([xshift=0.3cm, yshift=-1.5cm]rb2.north);
+  \draw[thick] (rbP1) -- (rbP2);
+  \filldraw (rbP1) circle (2.5pt);
+  \filldraw (rbP2) circle (2.5pt);
+  \node[above=3pt] at (rbP1) {$O(\theta)$};
+
+  %% depth dots
+  \node[font=\Large] at ({0.45*\DX + \WC}, {0.45*\DY})
+    {\rotatebox{14}{$\cdots$}};
+
+  %% -- RIGHT FRONT stack (wire 1 free) ────────────────────
+  \node[inner sep=0] (rf1) at (\WC, 0)
+    {\CVcircuitNL{\qw}{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\gate{\eta{=}0}}};
+  \node[inner sep=0, below=0.6cm of rf1] (rfd) {$\vdots$};
+  \node[inner sep=0, below=0.6cm of rfd] (rf2)
+    {\CVcircuitNL{\qw}{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\gate{\eta{=}0}}};
+
+  \coordinate (rfP1) at ([xshift=0.3cm, yshift=-1.5cm]rf1.north);
+  \coordinate (rfP2) at ([xshift=0.3cm, yshift=-1.5cm]rf2.north);
+  \draw[thick] (rfP1) -- (rfP2);
+  \filldraw (rfP1) circle (2.5pt);
+  \filldraw (rfP2) circle (2.5pt);
+  \node[above=3pt] at (rfP1) {$O(\theta)$};
+
+  %% depth edges (right front ↔ right back)
+  \draw[gray!55, thin, dashed] (rf1.north east) -- (rb1.north east);
+  \draw[gray!55, thin, dashed] (rf2.south east) -- (rb2.south east);
+  \draw[gray!55, thin, dashed] (rf1.north west) -- (rb1.north west);
+
+  %%══════════════════════════════════════════════════════════
+  %% horizontal dashed lines  left ↔ right  (front and back)
+  %%══════════════════════════════════════════════════════════
+  \draw[gray!55, thin, dashed] (f1.north east)  -- (rf1.north west);
+  \draw[gray!55, thin, dashed] (f2.south east)  -- (rf2.south west);
+  \draw[gray!55, thin, dashed] (b1.north east)  -- (rb1.north west);
+  \draw[gray!55, thin, dashed] (b2.south east)  -- (rb2.south west);
+
+  %%══════════════════════════════════════════════════════════
+  %% Ky small brace — left side of b1, m-wires 1-3
+  %% yshift from node center: m1 ≈ -0.55cm, m3 ≈ -1.75cm
+  %%══════════════════════════════════════════════════════════
+  \draw[blue, thick, decorate, decoration={brace, mirror, amplitude=8pt}]
+    ([xshift=-0.3cm, yshift=-0.55cm]b1.west) --
+    ([xshift=-0.3cm, yshift=-1.75cm]b1.west)
+    node[midway, left=10pt, blue] {$K_y$};
+
+  %%══════════════════════════════════════════════════════════
+  %% Kx small brace — right side of rf1, m-wires 1-3
+  %%══════════════════════════════════════════════════════════
+  \draw[blue, thick, decorate, decoration={brace, amplitude=8pt}]
+    ([xshift=0.3cm, yshift=-1.75cm]rf1.east) --
+    ([xshift=0.3cm, yshift=-0.55cm]rf1.east)
+    node[midway, right=10pt, blue] {$K_x$};
+
+  %%══════════════════════════════════════════════════════════
+  %% Kx brace — above front row (left ↔ right)
+  %%══════════════════════════════════════════════════════════
+  \draw[decorate, decoration={brace, amplitude=10pt}, thick]
+    ([yshift=1.2cm]b1.north west) -- ([yshift=1.2cm]rb1.north east)
+    node[midway, above=12pt] {$K_x$};
+
+  %%══════════════════════════════════════════════════════════
+  %% Ky brace — along depth direction (front-left ↔ back-left)
+  %%══════════════════════════════════════════════════════════
+  \draw[decorate, decoration={brace, amplitude=10pt}, thick]
+    ([yshift=1.2cm]f1.north west) -- ([yshift=1.2cm]b1.north west)
+    node[midway, above=12pt, sloped] {$K_y$};
+
+\end{tikzpicture}%
+}% end resizebox
+\caption{%
+  3D view of the $d \times K_x K_y$ parallel CV-FNO circuits.
+  The \textbf{horizontal axis} (x) indexes the $K_x$ row modes $i_1,\dots,i_k$.
+  The \textbf{depth axis} (z) indexes the $K_y$ column modes $j_1,\dots,j_k$.
+  The \textbf{vertical axis} spans the $d$ channel circuits within each layer.
+  For each mode pair $(i,j)$, the first wire of all $d$ circuits is mixed
+  by the pyramidal beam-splitter network $O(\theta)$, implementing orthogonal
+  channel mixing. Loss channels $\eta=0$ isolate the target mode before
+  $\mathrm{IQFT}$ and homodyne measurement.
+}
+\label{fig:cv_fno_3d}
+\end{figure}
+
+\end{document}

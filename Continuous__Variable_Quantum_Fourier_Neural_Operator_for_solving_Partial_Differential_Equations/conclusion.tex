@@ -1,0 +1,114 @@
+\section{Conclusion}\label{sec:conclusion}
+
+This work introduced the Continuous-Variable Quantum Fourier Neural Operator
+(CV-QFNO), a photonic quantum analogue of the classical FNO spectral layer
+constructed entirely from Gaussian optical operations. The architecture builds on
+the bipartite Gaussian encoding and the optical Quantum Fourier Transform
+developed in~\cite{marcandelli2026continuousvariablequantumfourierlayer}, which
+embed the full latent matrix into the off-diagonal covariance block of a Gaussian
+state and implement the Fourier transform through a Cooley--Tukey butterfly of
+beam splitters and phase shifters. The novel contribution of this work is the
+\emph{CV spectral mixing layer}: $K$ independent optical circuits run in parallel,
+one per retained Fourier mode; within each circuit, loss channels with $\eta=0$
+erase the non-selected modes, and a pyramidal interferometer applies a learnable
+orthogonal mixing across the channel dimension. This construction faithfully
+reproduces the truncated spectral operator of the classical FNO while remaining
+fully passive and photonic, and it directly resolves the two structural limitations
+of the qubit-based QFNO identified in Section~\ref{sec:qfno}.
+
+The first limitation is hardware compilation overhead. RBS gates, the elementary
+operation of the qubit QFNO, are not native to any current qubit platform and must
+be decomposed into entangling CZ gates, yielding a circuit fidelity of order
+$10^{-20}$--$10^{-36}$ for problem sizes of practical interest (Table~\ref{tab:qfno_overhead}).
+In the CV setting, the same RBS structure is a native 50:50 beam splitter, a
+passive linear-optical element that can be realised without entangling interactions
+and at the speed of light. The quantitative comparison in
+Table~\ref{tab:cvqfno_overhead} confirms the substantially lower resource footprint:
+for $N_c = N_s = 32$ and $K = 4$, the CV layer requires 3\,260 beam splitters at
+circuit depth 105, against 8\,256 CZ gates at depth 396 for the qubit equivalent.
+The second limitation is spectral mismatch. The parallel qubit QFNO leaves
+non-selected Fourier modes unchanged rather than zeroing them, introducing a
+systematic output bias whose exact form is derived in Eq.~\eqref{eq:parallel_qfl_sum}.
+The CV-QFNO eliminates this bias exactly: routing unused modes through $\eta=0$
+loss channels before the inverse transform is the photonic counterpart of the
+mode-zeroing step of the classical FNO, and it is confirmed experimentally by the
+spectral activation plots of Figures~\ref{fig:burger_spectral}
+and~\ref{fig:heat_spectral}, where CV-QFNO and FNO show hard zeros at all
+wavenumbers beyond the cutoff $K$ while QFNO exhibits residual horizontal
+channel-specific bands.
+
+The extension to two spatial dimensions required a new structural idea.
+Because the three-index latent tensor $A\in\mathbb{R}^{N_c\times N_x\times N_y}$
+does not admit a direct bipartite encoding, $N_c$ independent optical circuits run
+in parallel — one per channel — and inter-channel mixing is realised by a
+cross-circuit pyramidal interferometer that acts on the selected-mode wire of each
+circuit. This cross-circuit coupling is the key new element of the 2D architecture
+and the natural photonic generalisation of the 1D design. The same logic extends
+straightforwardly to three spatial dimensions by allocating $N_c$ circuits per
+channel slice and applying the 3D CV-QFT on three disjoint registers; we leave
+this extension to future work.
+
+A further architectural contribution shared by both QFNO and CV-QFNO is the
+matrix-exponential parameterisation of the orthogonal spectral-mixing matrices.
+Prior quantum-inspired networks construct orthogonal layers as sequential products
+of Givens rotations, which mirrors the gate-by-gate structure of qubit circuits but
+requires rebuilding the full matrix at every forward pass. In this work, each
+weight matrix is parameterised as $W^{(k)} = \exp(A)$, where $A$ is a
+skew-symmetric generator with $N_c(N_c-1)/2$ free entries, evaluated in a single
+call to \texttt{torch.linalg.matrix\_exp} via scaling-and-squaring with Pad\'e
+approximants~\cite{higham2005scaling}. This avoids the sequential product of
+$\mathcal{O}(N_c^2)$ rotation factors during training while using the same number
+of free parameters as the Givens decomposition, and it yields a smoother
+optimisation landscape consistent with the improved training dynamics observed
+throughout the experiments.
+
+The numerical benchmarks validate the proposed architecture on four PDE
+problems — the 1D Burgers' and heat equations, and the 2D Navier--Stokes and
+Darcy flow problems — and consistently show that CV-QFNO and QFNO match the
+prediction accuracy of the classical FNO while using $3.0$--$4.1\times$ fewer
+trainable parameters, a direct consequence of the orthogonality constraint on the
+spectral-mixing matrices. The resolution-generalisation experiments confirm that
+the spectral inductive bias is preserved: all three models, trained at a fixed
+resolution, generalise zero-shot to finer and coarser grids without retraining.
+
+Several limitations of the present work deserve explicit acknowledgment. First,
+all experiments are classical simulations: every optical and quantum operation is
+replaced by its matrix equivalent and executed on a GPU, so the pipeline is a
+standard classical algorithm and no quantum or photonic hardware is involved at
+any stage. Second, realising the architecture on a physical photonic chip remains
+a significant engineering challenge — the required optical depth and mode count
+exceed the capabilities of current integrated photonic platforms — and practical
+deployment lies well beyond the present technological horizon. Third, and perhaps
+most importantly, the application domain raises a question of practical motivation:
+for classical PDE problems such as those considered here, classical neural operators
+are already highly accurate, computationally efficient, and straightforwardly
+deployable on conventional hardware. Introducing photonic quantum hardware for such
+problems adds substantial engineering overhead without a clear operational benefit,
+and the parameter reduction reported here, while structurally interesting, does not
+by itself constitute a compelling reason to favour a photonic implementation.
+This work is therefore best understood as a theoretical contribution: it establishes
+the architectural blueprint and validates its correctness classically, leaving the
+question of practical utility open.
+
+The scenarios in which a photonic architecture of this kind could offer a genuine
+advantage are those where the input data is itself optical or quantum in nature,
+rather than a classical PDE discretised on a grid. For problems whose input is a
+natively optical field — coherent signals generated by interferometers, wavefront
+sensors, or free-space optical communication systems — a CV-QFNO deployed on
+photonic hardware could operate directly on the incoming field without
+analogue-to-digital conversion, bypassing the encoding bottleneck that dominates
+latency and energy cost in such systems. For intrinsically quantum problems, such
+as those arising in quantum sensing, quantum simulation, or quantum communication,
+the bipartite CV architecture could apply spectral transformations at the state
+level, operating on quantum correlations that have no classical analogue. A
+longer-term route to computational advantage beyond classical simulability lies in
+the non-Gaussian regime: incorporating cubic-phase gates or photon-number-resolving
+measurements would introduce non-linear spectral interactions outside the
+efficiently simulable Gaussian sector. Exploring these directions — together with
+the three-dimensional generalisation of the architecture — constitutes the natural
+next step for this line of research.
+
+\noindent\textbf{Acknowledgements.}
+
+\noindent The authors thank the anonymous reviewers for their careful reading of the
+manuscript.

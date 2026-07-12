@@ -1,0 +1,1280 @@
+\section{Methods}
+\subsection{Classical Fourier Neural Operators}\label{sec:fno}
+To understand the quantum structure of the FNO we first review the key elements of operator learning and the classical FNO.
+Operator learning aims to approximate mappings between function spaces from a
+finite collection of input--output examples. Neural Operators (NOs) provide a
+neural-network-based implementation of this idea, by learning solution
+operators directly at the function level rather than mappings between fixed
+finite-dimensional vectors~\cite{li2021fno,JMLR:v24:21-1524}.
+
+Let \(D \subset \mathbb{R}^d\) be the spatial domain and let \(D_j \subset D\)
+denote a discretization grid. We consider two separable Banach spaces,
+\(\mathcal{A}=\mathcal{A}(D_j;\mathbb{R}^{d_a})\) for the input functions and
+\(\mathcal{U}=\mathcal{U}(D_j;\mathbb{R}^{d_u})\) for the output functions. The
+input dimension \(d_a\) corresponds to the number of features available at each
+spatial location, while \(d_u\) denotes the dimension of the output field. The
+goal is to approximate a generally nonlinear solution operator
+\[
+\mathcal{G}^\dagger:\mathcal{A}\to\mathcal{U}.
+\]
+
+A neural operator first applies a pointwise lifting map \(P\), which maps the
+input function \(a:D_j\to\mathbb{R}^{d_a}\) to a higher-dimensional latent
+representation \(v_0:D_j\to\mathbb{R}^{d_v}\), namely
+\[
+v_0(x)=P(a(x)), \qquad x\in D_j.
+\]
+The latent state is then updated through a sequence of operator layers
+\[
+v_0 \mapsto v_1 \mapsto \cdots \mapsto v_T,
+\]
+where each \(v_t:D_j\to\mathbb{R}^{d_v}\) is defined by
+\begin{equation}\label{eq:NO_layer}
+v_{t+1}(x)=\sigma\!\left(Wv_t(x)+(\mathcal{K}(a;\phi)v_t)(x)\right),
+\qquad \forall x\in D_j,
+\end{equation}
+with \(\sigma\) a nonlinear activation function,
+\(W:\mathbb{R}^{d_v}\to\mathbb{R}^{d_v}\) a learnable linear map acting
+pointwise, and \(\mathcal{K}(a;\phi)\) a kernel integral operator with
+trainable parameters \(\phi\). Finally, a projection map \(Q\) maps the last
+latent state \(v_T\) to the output \(u:D_j\to\mathbb{R}^{d_u}\).
+
+In the FNO, the kernel operator
+\(\mathcal{K}(a;\phi)\) is replaced by a spectral convolution defined in
+Fourier space. More precisely, given a latent
+representation \(v_t\), one applies the Fourier transform, multiplies only the
+retained low-frequency modes by learnable complex weight matrices, sets the
+remaining higher-frequency modes to zero, and then applies the inverse Fourier
+transform to return to the physical domain. Therefore, the Fourier layer is a
+truncated learned spectral operator: it performs global mixing through the
+Fourier basis while simultaneously filtering out non-selected modes. This
+construction is one of the main reasons for the computational efficiency of
+FNO, since the spectral action is restricted to a limited number of modes while
+still capturing large-scale structures of the solution.
+
+The resulting Fourier layer can be written as
+\begin{equation}\label{eq:FNO_layer}
+v_{t+1}(x)=\sigma\!\left(Wv_t(x)+\mathcal{F}^{-1}\!\left(R_\phi\cdot
+\mathcal{F}(v_t)\right)(x)\right),
+\end{equation}
+where \(\mathcal{F}\) and \(\mathcal{F}^{-1}\) denote the Fourier and inverse
+Fourier transforms along the spatial variable $x$, respectively, and $R_\phi$
+acts only on the selected Fourier modes along the channel dimension $d_v$,
+with all remaining modes filtered out. In this way, each retained Fourier
+coefficient carries information aggregated over the whole domain, making FNO
+particularly effective for learning nonlocal solution operators associated
+with PDEs.
+
+
+\subsection{FNO: from Theory to Practical Applications}
+
+The abstract formulation of Section~\ref{sec:fno} becomes concrete once the
+spatial domain, the input--output spaces, and the solution operator are
+specified for a given PDE. We illustrate this for the four benchmarks
+considered in this work, and for each spatial dimension we write explicitly
+the form taken by Eq.~\eqref{eq:FNO_layer}. This explicit treatment is
+motivated by the continuous-variable formulation developed in
+Section~\ref{sec:cvqfno}, where the matrix structure of the latent
+representation and the directional action of the Fourier transform and
+channel mixing play a central role in the optical circuit design.\\
+
+\medskip
+\noindent\textbf{1D benchmarks: Burgers' and heat equations.}\\
+Both one-dimensional benchmarks share the same operator learning structure.
+The viscous Burgers' equation,
+\[
+    \partial_t u + u\,\partial_x u = \nu\,\partial_{xx}u,
+    \qquad x\in[0,1],\; t\in(0,T],
+\]
+and the heat equation,
+\[
+    \partial_t u = \alpha\,\partial_{xx}u,
+    \qquad x\in[0,1],\; t\in(0,T],
+\]
+both govern the evolution of a scalar field $u:D\times[0,T]\to\mathbb{R}$
+on $D=[0,1]$, so $d=1$, with kinematic viscosity $\nu>0$ and thermal
+diffusivity $\alpha>0$ respectively. In both cases the input carries the
+initial condition together with the spatial coordinate as a positional
+feature,
+\[
+    a(x) = \bigl(u(x,0),\, x\bigr) \in \mathbb{R}^{d_a}, \quad d_a = 2,
+\]
+and the output is the scalar solution at a future time $T$,
+\[
+    u(x,T) \in \mathbb{R}^{d_u}, \quad d_u = 1.
+\]
+The two problems differ in their dynamical character: Burgers' equation
+combines nonlinear advection with viscous dissipation, leading to shock
+formation, while the heat equation is linear and acts as a spectral
+attenuator, exponentially damping high-frequency modes. They therefore
+provide complementary benchmarks for assessing operator learning in
+nonlinear and linear regimes respectively.
+
+
+\medskip
+For both 1D benchmarks, the lifting map $P$ promotes the input
+$a\colon D_j\to\mathbb{R}^{d_a}$ to the latent field
+$v_t\colon D_j\to\mathbb{R}^{d_v}$, evaluated at each of the $N_s$ grid
+points $\{x_j\}_{j=1}^{N_s}$. Collecting these evaluations column-wise
+defines the latent matrix
+\begin{equation}\label{eq:A_def}
+    A = \begin{pmatrix} v_t(x_1) & v_t(x_2) & \cdots & v_t(x_{N_s})
+    \end{pmatrix} \in \mathbb{R}^{N_c \times N_s}, \qquad N_c = d_v,
+\end{equation}
+where each column $v_t(x_j)\in\mathbb{R}^{N_c}$ is the channel vector at
+spatial location $x_j$. Applying the Fourier transform $\mathcal{F}$ along
+the spatial direction transforms each row of $A$, producing
+\begin{equation}\label{eq:A_hat_def}
+    \hat{A} = \begin{pmatrix} \hat{v}_t(1) & \hat{v}_t(2) & \cdots &
+    \hat{v}_t(N_s) \end{pmatrix} \in \mathbb{C}^{N_c \times N_s},
+\end{equation}
+where $\hat{v}_t(k)\in\mathbb{C}^{N_c}$ collects the $k$-th Fourier
+coefficient across all channels simultaneously. The learnable operator $R_\phi^{(k)}\in\mathbb{C}^{N_c\times N_c}$ then acts
+along the channel direction on each retained mode independently,
+\begin{equation}\label{eq:channel_mix_1d}
+    \hat{v}_t(k) \;\mapsto\; R_\phi^{(k)}\,\hat{v}_t(k),
+    \qquad k=1,\dots,K,
+\end{equation}
+while all non-retained modes are set to zero.
+Since $R_\phi^{(k)}$ is an unconstrained matrix in $\mathbb{C}^{N_c\times N_c}$,
+writing $R_\phi^{(k)}=\mathrm{Re}(R_\phi^{(k)})+i\,\mathrm{Im}(R_\phi^{(k)})$,
+the product $R_\phi^{(k)}\hat{v}_t(k)$ \emph{cross-mixes} the real and imaginary
+parts of the mode vector:
+\begin{align}\label{eq:fno_complex_mixing}
+    \mathrm{Re}\!\bigl(R_\phi^{(k)}\hat{v}_t(k)\bigr)
+    &= \mathrm{Re}(R_\phi^{(k)})\,\mathrm{Re}(\hat{v}_t(k))
+     - \mathrm{Im}(R_\phi^{(k)})\,\mathrm{Im}(\hat{v}_t(k)),\nonumber\\
+    \mathrm{Im}\!\bigl(R_\phi^{(k)}\hat{v}_t(k)\bigr)
+    &= \mathrm{Im}(R_\phi^{(k)})\,\mathrm{Re}(\hat{v}_t(k))
+     + \mathrm{Re}(R_\phi^{(k)})\,\mathrm{Im}(\hat{v}_t(k)).
+\end{align}
+The two output components are therefore independent linear combinations of
+\emph{both} input components, with no structural coupling between
+$\mathrm{Re}(R_\phi^{(k)})$ and $\mathrm{Im}(R_\phi^{(k)})$. This
+unconstrained complex parameterisation uses $2N_c^2$ real degrees of freedom
+per retained mode.
+The resulting filtered Fourier matrix is
+\begin{equation}\label{eq:A_transformed}
+    \hat{A}' = \begin{pmatrix}
+        R_\phi^{(1)}\hat{v}_t(1) & \cdots & R_\phi^{(K)}\hat{v}_t(K) &
+        0 & \cdots & 0
+    \end{pmatrix} \in \mathbb{C}^{N_c \times N_s},
+\end{equation}
+where the last $N_s - K$ columns are zeroed out. Since $\mathcal{F}^{-1}$
+acts along the spatial direction, i.e.\ row-wise across the $N_s$ columns
+of $\hat{A}'$, it can be applied outside the matrix to recover the output
+latent matrix,
+\begin{equation}\label{eq:transf_back}
+    A' = \mathcal{F}^{-1}\!\left(\hat{A}'\right) \in \mathbb{R}^{N_c \times N_s},
+    \qquad
+    A' = \begin{pmatrix} v_{t+1}(x_1) & \cdots & v_{t+1}(x_{N_s}) \end{pmatrix},
+\end{equation}
+
+whose $j$-th column $v_{t+1}(x_j)$ is the updated channel vector at spatial
+location $x_j$, consistently with Eq.~\eqref{eq:FNO_layer} evaluated at
+$x\in D_j\subset\mathbb{R}$.\\
+
+
+
+
+\medskip
+\noindent\textbf{2D Navier--Stokes in vorticity form.}\\
+The incompressible Navier--Stokes equation in vorticity formulation,
+\[
+    \partial_t\omega + (u\cdot\nabla)\omega = \nu\,\Delta\omega,
+    \qquad (x,y)\in[0,1]^2,\; t\in(0,T],
+\]
+governs the evolution of the scalar vorticity field
+$\omega:D\times[0,T]\to\mathbb{R}$, defined as $\omega=\partial_x u_y -
+\partial_y u_x$, where $u=(u_x,u_y)$ is the divergence-free velocity
+field, $\nu>0$ is the kinematic viscosity, and $\Delta$ denotes the
+Laplacian. The velocity is recovered from $\omega$ via the Biot--Savart
+law. The problem is posed on the periodic domain $D=[0,1]^2$, so $d=2$.
+The input consists of the spatial coordinates concatenated with
+$T_{\mathrm{in}}$ consecutive vorticity snapshots,
+\[
+    a(x,y) = \bigl(x,\,y,\,\omega(x,y,t_1),\dots,
+    \omega(x,y,t_{T_{\mathrm{in}}})\bigr)
+    \in\mathbb{R}^{d_a}, \quad d_a = T_{\mathrm{in}}+2,
+\]
+and the output is the vorticity at the next time step,
+\[
+    u(x,y) = \omega(x,y,t_{T_{\mathrm{in}}+1})\in\mathbb{R}^{d_u},
+    \quad d_u=1.
+\]\\
+
+\medskip
+\noindent\textbf{2D Darcy flow.}\\
+The steady-state Darcy flow equation,
+\[
+    -\nabla\cdot\bigl(a(x,y)\,\nabla u(x,y)\bigr) = f(x,y),
+    \qquad (x,y)\in[0,1]^2,
+\]
+is an elliptic PDE in which $a:D\to\mathbb{R}_{>0}$ is a spatially varying
+permeability field, $u:D\to\mathbb{R}$ is the pressure solution, and
+$f:D\to\mathbb{R}$ is a given forcing term. It is posed on $D=[0,1]^2$,
+so $d=2$. The input is the permeability field concatenated with the spatial
+coordinates,
+\[
+    a(x,y)=\bigl(x,\,y,\,a(x,y)\bigr)\in\mathbb{R}^{d_a}, \quad d_a=3,
+\]
+and the output is the pressure solution,
+\[
+    u(x,y)\in\mathbb{R}^{d_u}, \quad d_u=1.
+\]
+The operator $\mathcal{G}^\dagger:a\mapsto u$ is linear and its solutions
+are dominated by low-frequency modes, making Darcy flow a controlled
+benchmark in the absence of nonlinear dynamics.
+
+\medskip
+\medskip
+For both 2D benchmarks, the lifting map $P$ promotes the input
+$a\colon D_j\to\mathbb{R}^{d_a}$ to the latent field
+$v_t\colon D_j\to\mathbb{R}^{d_v}$, evaluated at each of the $N_x\times N_y$
+grid points $\{(x_i,y_j)\}$. Collecting these evaluations defines the latent
+tensor
+\begin{equation}\label{eq:A_def_2d}
+    A_{i,j} = v_t(x_i, y_j) \in \mathbb{R}^{N_c},
+    \qquad i=1,\dots,N_x,\quad j=1,\dots,N_y,
+\end{equation}
+so that $A\in\mathbb{R}^{N_c\times N_x\times N_y}$, with $N_c=d_v$. Applying
+the 2D Fourier transform $\mathcal{F}_{2D}$ along both spatial directions
+transforms each channel independently, producing
+\begin{equation}
+    \hat{A}_{k_1,k_2} = \hat{v}_t(k_1,k_2)\in\mathbb{C}^{N_c},
+    \qquad k_1=1,\dots,N_x,\quad k_2=1,\dots,N_y,
+\end{equation}
+where $\hat{v}_t(k_1,k_2)$ collects the $(k_1,k_2)$-th 2D Fourier
+coefficient across all channels simultaneously. The learnable operator
+$R_\phi^{(k_1,k_2)}\in\mathbb{C}^{N_c\times N_c}$ then acts along the
+channel direction on each retained mode pair independently,
+\begin{equation}\label{eq:channel_mix_2d}
+    \hat{v}_t(k_1,k_2) \;\mapsto\; R_\phi^{(k_1,k_2)}\,\hat{v}_t(k_1,k_2),
+    \qquad k_1=1,\dots,K_x,\quad k_2=1,\dots,K_y,
+\end{equation}
+while all non-retained mode pairs are set to zero.
+As in the 1D case (cf.\ Eq.~\eqref{eq:fno_complex_mixing}), the unconstrained
+complex matrix $R_\phi^{(k_1,k_2)}\in\mathbb{C}^{N_c\times N_c}$ cross-mixes
+the real and imaginary parts of each retained 2D Fourier mode vector, with
+$2N_c^2$ real degrees of freedom per retained mode pair.
+The resulting filtered
+Fourier tensor is
+\begin{equation}
+    \hat{A}'_{k_1,k_2} = \begin{cases}
+        R_\phi^{(k_1,k_2)}\,\hat{v}_t(k_1,k_2) &
+        k_1\leq K_x,\; k_2\leq K_y, \\
+        0 & \text{otherwise,}
+    \end{cases}
+\end{equation}
+with $\hat{A}'\in\mathbb{C}^{N_c\times N_x\times N_y}$. Since
+$\mathcal{F}^{-1}_{2D}$ acts along both spatial directions, it can be applied
+outside the tensor to recover the output latent field,
+\begin{align}\label{eq:transf_back_2d}
+    A' &= \mathcal{F}^{-1}_{2D}\!\left(\hat{A}'\right)
+    \in \mathbb{R}^{N_c \times N_x \times N_y}, \nonumber\\
+    A'_{i,j} &= v_{t+1}(x_i, y_j),
+\end{align}
+whose $(i,j)$-th slice $v_{t+1}(x_i,y_j)$ is the updated channel vector at
+spatial location $(x_i,y_j)$, consistently with Eq.~\eqref{eq:FNO_layer}
+evaluated at $(x,y)\in D_j\subset\mathbb{R}^2$.
+
+
+
+
+\subsection{Quantum FNO: Qubit Formulation}\label{sec:qfno}
+
+In this section we review the qubit-based Quantum Fourier Neural Operator
+introduced by Jain \emph{et al.}~\cite{jain2024qfno}, which provides the
+direct precursor to our continuous-variable formulation. We present the core
+theoretical ingredients of the architecture, data encoding, the unary quantum
+Fourier transform, and the learnable spectral mixing layer, and then examine
+the two structural limitations that motivate the transition to a
+continuous-variable framework: the hardware compilation overhead inherent to
+the qubit setting, and the systematic spectral mismatch with the classical FNO
+introduced by the parallel circuit variant. The following treatment, as
+presented in~\cite{jain2024qfno}, focuses on the one-dimensional setting; for
+an extension to higher-dimensional domains we refer the reader
+to~\cite{marcandelli2025phqfno}.\\
+
+\noindent\textbf{Data encoding.}\label{sec:encoding}\\
+The goal of the encoding step is to embed the latent matrix $A\in
+\mathbb{R}^{N_c\times N_s}$ defined in Eq.~\eqref{eq:A_def} into a quantum
+state, so that subsequent quantum operations reproduce the spectral mixing of
+Eq.~\eqref{eq:channel_mix_1d} at the quantum level. This matrix is encoded
+as a quantum state in the \emph{unary basis} by constructing the two-register
+state
+\begin{equation}\label{eq:unary_encoding}
+    |A\rangle = \frac{1}{\|A\|}\sum_{i=1}^{N_c}\sum_{j=1}^{N_s}
+    a_{ij}\,|e_j\rangle|e_i\rangle,
+\end{equation}
+where $|e_k\rangle$ denotes the $k$-th unary basis vector (a computational
+basis state with a single $1$ at position $k$). This encoding requires
+$N_c + N_s$ qubits and can be loaded with a butterfly circuit with depth
+$\mathcal{O}(\log N_c + 2N_c \log N_s)$ and gate count $(N_c-1) + (2N_c-1)(N_s-1)$. See \cite{jain2024qfno, Cherrat_2024} for more information about unary encoding and circuit depth.\\
+
+
+\noindent\textbf{Unary Quantum Fourier Transform.}\\
+The classical FFT butterfly structure is reproduced quantumly via a circuit
+composed of single-qubit phase gates and parameterised two-qubit
+Reconfigurable Beam Splitter (RBS) gates~\cite{jain2024qfno}. Applied to the
+lower ($N_s$-qubit) register of the encoded state $|A\rangle$ in
+Eq.~\eqref{eq:unary_encoding}, this \emph{Unary-QFT} implements the
+row-wise discrete Fourier transform of $A$ entirely within the unary
+subspace. The full two-register action is
+\begin{equation}\label{eq:unary_qft}
+    \mathrm{QFT}\,|A\rangle
+    = \frac{1}{\|A\|}
+      \sum_{i=1}^{N_c}
+      \mathrm{QFT}\!\left(\sum_{j=1}^{N_s} a_{ij}\,|e_j\rangle\right)
+      |e_i\rangle
+    = \frac{1}{\|A\|}
+      \sum_{i=1}^{N_c}\sum_{j=1}^{N_s}
+      \hat{a}_{ij}\,|e_j\rangle|e_i\rangle
+    =: |\hat{A}\rangle,
+\end{equation}
+
+where $\hat{a}_{ij}$ are the Fourier coefficients of the $i$-th row of $A$,
+so that the quantum state $|\hat{A}\rangle$ encodes the transformed matrix defined in Eq.~\eqref{eq:A_hat_def}. This is
+the quantum analogue of applying $\mathcal{F}$ row-wise to $A$ along the
+spatial direction: the channel index $i$ (upper register) is untouched,
+while the spatial index $j$ (lower register) is transformed, in direct
+correspondence with the classical operation $A\mapsto\hat{A}$. The circuit
+requires $\mathcal{O}(N_s\log N_s)$ gates and runs in depth
+$\mathcal{O}(\log N_s)$ when disjoint qubit pairs can be addressed in
+parallel, as in trapped-ion or cold-atom hardware.\\
+
+
+\noindent\textbf{Parallel Quantum Fourier Layer and its limitations}\\
+The architecture we describe is the Parallel QFL of~\cite{jain2024qfno}.
+After the Unary-QFT has mapped the encoded state $|A\rangle$ to $|\hat{A}\rangle$
+(Eq.~\eqref{eq:unary_qft}), the goal is to reproduce the filtered spectral
+matrix of Eq.~\eqref{eq:A_transformed}: apply an independent learnable mixing
+$R_\phi^{(k)}$ to each of the $K$ retained Fourier modes while setting the
+remaining $N_s-K$ modes to zero.
+To this end, $K$ independent quantum circuits are prepared, one for each
+retained mode $k\in\{1,\dots,K\}$.
+In circuit $k$, a pyramidal interferometer $W^k_Q$ (Fig.~\ref{fig:pyramidal})
+is applied to the upper ($N_c$-qubit) register, controlled on the $k$-th qubit
+of the lower register: the gate fires only when the lower register is in state
+$|e_k\rangle$, i.e.\ only for Fourier mode $k$.
+\begin{figure}[!htbp]
+\centering
+\begin{quantikz}[row sep=0.5cm, column sep=0.7cm]
+\lstick{$1$} & \gate[2]{\theta_1} & \qw                & \gate[2]{\theta_3} & \qw                & \gate[2]{\theta_7} & \qw                & \gate[2]{\theta_{10}} & \qw \\
+\lstick{$2$} &                    & \gate[2]{\theta_2} &                    & \gate[2]{\theta_5} &                    & \gate[2]{\theta_9} &                       & \qw \\
+\lstick{$3$} & \qw                &                    & \gate[2]{\theta_4} &                    & \gate[2]{\theta_8} &                    & \qw                   & \qw \\
+\lstick{$4$} & \qw                & \qw                &                    & \gate[2]{\theta_6} &                    & \qw                & \qw                   & \qw \\
+\lstick{$5$} & \qw                & \qw                & \qw                &                    & \qw                & \qw                & \qw                   & \qw \\
+\end{quantikz}
+
+\caption{%
+    Pyramidal interferometer on $N_c = 5$ modes implementing an arbitrary
+    $5\times 5$ orthogonal matrix in the unary subspace. Each box represents
+    an $\mathrm{RBS}(\theta_k)$ gate with an independent trainable parameter
+    $\theta_k$. Gates in the same column act on disjoint wire pairs and run
+    in parallel. The circuit uses $\tfrac{N_c(N_c-1)}{2} = 10$ gates
+    arranged in $2N_c-3 = 7$ sequential timesteps, with at most
+    $\lfloor N_c/2\rfloor = 2$ gates per timestep, achieving
+    circuit depth $\mathcal{O}(N_c)$.
+}
+\label{fig:pyramidal}
+\end{figure}
+Since each $\mathrm{RBS}(\theta)$ gate restricted to the unary subspace acts as
+a Givens rotation $G_{ij}(\theta)\in O(N_c)$, and any orthogonal matrix admits
+a decomposition into at most $\tfrac{N_c(N_c-1)}{2}$ such
+rotations~\cite{orthoNN}, the pyramidal circuit with one RBS per pair $(i,j)$
+provides a universal parameterisation of $O(N_c)$~\cite{Reck1994}. The
+resulting weight matrices $\{W^k_Q\}_{k=1}^{K}$ are therefore fully learnable
+orthogonal operators. This is a deliberate architectural choice: by restricting
+the spectral mixing to $O(N_c)\subset U(N_c)$, the same real matrix $W^k_Q$ is
+applied independently to the real and imaginary parts of each Fourier mode vector,
+\begin{equation}\label{eq:qfno_ortho_mixing}
+    \mathrm{Re}(W^k_Q\hat{v}_t(k)) = W^k_Q\,\mathrm{Re}(\hat{v}_t(k)),
+    \qquad
+    \mathrm{Im}(W^k_Q\hat{v}_t(k)) = W^k_Q\,\mathrm{Im}(\hat{v}_t(k)),
+\end{equation}
+without the cross-coupling between real and imaginary components that
+characterises the classical FNO complex weight (cf.\ Eq.~\eqref{eq:fno_complex_mixing}).
+The orthogonality constraint reduces the parameter count per mode from $2N_c^2$
+to $\tfrac{N_c(N_c-1)}{2}$, while improving gradient conditioning and reducing
+overfitting~\cite{li2021orthogonalDNN,wang2020orthogonalCNN,Monbroussou2025trainability}.
+
+While the restriction to $O(N_c)$ can in principle be relaxed to $U(N_c)$
+to recover the cross-mixing structure of the classical FNO
+(cf.\ Eq.~\eqref{eq:fno_complex_mixing}), we retain the real orthogonal
+parameterisation for the training-efficiency reasons discussed in
+Section~\ref{sec:simulation}.\\
+The effective action of circuit $k$ is
+\begin{equation}\label{eq:parallel_qfl_k}
+    |\hat{A}\rangle \;\longmapsto\;
+    \frac{1}{\|A\|}
+    \sum_{i=1}^{N_c}\sum_{j=1}^{N_s}
+    \tilde{a}_{ij}^{(k)}\,|e_j\rangle|e_i\rangle,
+    \qquad
+    \tilde{a}_{ij}^{(k)} =
+    \begin{cases}
+        \bigl(W^k_Q\,\hat{v}_t(k)\bigr)_i & j = k, \\
+        \bigl(\hat{v}_t(j)\bigr)_i         & j \neq k.
+    \end{cases}
+\end{equation}
+After applying the Unary-IQFT to the lower register, the output of circuit $k$
+is
+\begin{equation}
+    \text{output}_k
+    = \mathcal{F}^{-1}\!\bigl[
+        \hat{v}_t(1),\dots,W^k_Q\hat{v}_t(k),\dots,\hat{v}_t(N_s)
+       \bigr],
+\end{equation}
+which modifies only mode $k$ but carries the full Fourier content of all
+other modes $j\neq k$. Summing the $K$ circuit outputs therefore does not
+reproduce the classical FNO target $A^*=\mathcal{F}^{-1}[W^1_Q\hat{v}_t(1),
+\dots,W^K_Q\hat{v}_t(K),0,\dots,0]$: each circuit contributes a spurious
+background from the non-selected modes, and the sum accumulates $K$ such
+copies. To see this explicitly, decompose each output by linearity of
+$\mathcal{F}^{-1}$:
+\begin{align}
+    \text{output}_k
+    &= \mathcal{F}^{-1}\!\bigl[\hat{v}_t(1),\dots,\hat{v}_t(N_s)\bigr]
+     + \mathcal{F}^{-1}\!\bigl[0,\dots,(W^k_Q-I)\hat{v}_t(k),\dots,0\bigr]
+    \nonumber\\
+    &= A + \mathcal{F}^{-1}\!\bigl[\Delta\hat{A}^{(k)}\bigr],
+\end{align}
+where $\Delta\hat{A}^{(k)}\in\mathbb{C}^{N_c\times N_s}$ has
+$(W^k_Q-I)\hat{v}_t(k)$ in column $k$ and zero elsewhere.
+Summing over all $K$ circuits and applying linearity of $\mathcal{F}^{-1}$
+to collect the $\Delta\hat{A}^{(k)}$ terms:
+\begin{align}\label{eq:parallel_qfl_sum}
+    \sum_{k=1}^{K}\text{output}_k
+    &= K\cdot A + \mathcal{F}^{-1}\!\left[\sum_{k=1}^{K}\Delta\hat{A}^{(k)}\right]
+    \nonumber\\
+    &= K\cdot A
+     + \mathcal{F}^{-1}\!\bigl[W^1_Q\hat{v}_t(1),\dots,W^K_Q\hat{v}_t(K),0,\dots,0\bigr]
+     - \mathcal{F}^{-1}\!\bigl[\hat{v}_t(1),\dots,\hat{v}_t(K),0,\dots,0\bigr]
+    \nonumber\\
+    &= A^* + (K-1)\cdot A
+     + \mathcal{F}^{-1}\!\bigl[0,\dots,0,\,\hat{v}_t(K+1),\dots,\hat{v}_t(N_s)\bigr],
+\end{align}
+where $A^*=\mathcal{F}^{-1}[W^1_Q\hat{v}_t(1),\dots,W^K_Q\hat{v}_t(K),0,\dots,0]$
+is the classical FNO target defined in Eq.~\eqref{eq:transf_back}, and we used $A = A_K +
+\mathcal{F}^{-1}[0,\dots,0,\hat{v}_t(K+1),\dots,\hat{v}_t(N_s)]$ with
+$A_K=\mathcal{F}^{-1}[\hat{v}_t(1),\dots,\hat{v}_t(K),0,\dots,0]$.
+The deviation from $A^*$ has two distinct sources: $(K-1)\cdot A$,
+arising from the $K-1$ spurious background copies accumulated across circuits,
+and the residual contribution of the non-selected modes $k>K$, which are never
+zeroed.
+
+Note that if, in each circuit $k$, all modes $j\neq k$ were set to zero before
+the IQFT, the output of circuit $k$ would reduce to
+$\mathcal{F}^{-1}[0,\dots,W^k_Q\hat{v}_t(k),\dots,0]$, and the sum over $K$
+circuits would give exactly $A^*$ by linearity of $\mathcal{F}^{-1}$. This is
+precisely the fix introduced in Section~\ref{sec:cvqfno}: routing the
+non-selected modes through loss channels with transmissivity $\eta=0$ erases
+their contribution before summation, restoring exact equivalence with Eq.~\eqref{eq:transf_back} and Eq.~\eqref{eq:transf_back_2d}.\\
+In terms of circuit resources, the $K$ pyramidal interferometers run on
+independent registers and therefore contribute a total of
+$K\cdot\tfrac{N_c(N_c-1)}{2}$ RBS gates — equivalently $K\cdot N_c(N_c-1)$
+CZ gates — at an overall depth of $2N_c-3 = \mathcal{O}(N_c)$, since all $K$
+circuits execute in parallel.\\
+
+\noindent\textbf{RBS gate and hardware overhead.}\\
+Throughout the whole QFNO implementation, the elementary two-qubit
+operation is the RBS gate. This gate is not native to any current qubit
+platform and must be compiled into hardware primitives, incurring a
+substantial overhead that places the full QFNO beyond near-term reach and
+motivates the continuous-variable reformulation of Section~\ref{sec:cvqfno}.
+The RBS gate at angle \(\theta\) acts on two qubits as
+\begin{equation}\label{eq:rbs_matrix}
+    \mathrm{RBS}(\theta) =
+    \begin{pmatrix} 1 & 0 & 0 & 0 \\
+                    0 & \cos\theta & \sin\theta & 0 \\
+                    0 & -\sin\theta & \cos\theta & 0 \\
+                    0 & 0 & 0 & 1 \end{pmatrix},
+\end{equation}
+which, restricted to the unary subspace \(\{|01\rangle,|10\rangle\}\),
+implements a \(2\times2\) rotation by \(\theta\). On standard qubit hardware
+there is no native RBS gate, so it must be compiled into elementary
+operations. A minimal decomposition is
+\begin{equation}\label{eq:rbs_decomp}
+    \mathrm{RBS}(\theta)
+    = (H\!\otimes\!H)\;\mathrm{CZ}\;
+      (R_Y(\theta)\!\otimes\!R_Y(-\theta))\;
+      \mathrm{CZ}\;(H\!\otimes\!H),
+\end{equation}
+requiring 2 entangling (CZ) gates and 6 single-qubit gates per RBS.
+Table~\ref{tab:qfno_overhead} summarises the depth and CZ-gate count for
+each phase of a single Parallel QFNO layer.
+
+
+\begin{table}[htbp]
+\captionsetup{font=footnotesize, skip=4pt}
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+
+% ===================== Burgers =====================
+\begin{minipage}{\linewidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Phase} & \textbf{Depth} & \textbf{RBS gates} & \textbf{CZ gates} \\
+\midrule
+
+Encoding
+  & $\log_2 N_c + 2N_c\log_2 N_s$
+  & $(N_c-1)+(2N_c-1)(N_s-1)$
+  & $2[(N_c-1)+(2N_c-1)(N_s-1)]$ \\
+Unary-QFT
+  & $\log_2 N_s$
+  & $\tfrac{N_s}{2}\log_2 N_s$
+  & $N_s\log_2 N_s$ \\
+QFL ($K$ parallel circuits)
+  & $2N_c-3$
+  & $K\cdot\tfrac{N_c(N_c-1)}{2}$
+  & $K\cdot N_c(N_c-1)$ \\
+Unary-IQFT
+  & $\log_2 N_s$
+  & $\tfrac{N_s}{2}\log_2 N_s$
+  & $N_s\log_2 N_s$ \\
+\midrule
+\textbf{Total}
+  & $\mathcal{O}(N_c\log N_s)$
+  & \multicolumn{2}{c}{$\mathcal{O}(KN_c^2 + N_c N_s + N_s\log N_s)$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
+
+\caption{%
+    Circuit resources per phase of a single Parallel QFNO layer.
+    Each RBS gate compiles to 2 CZ gates (Eq.~\eqref{eq:rbs_decomp}).
+    Encoding counts from~\cite{Cherrat_2024}; QFT/IQFT butterfly
+    from~\cite{jain2024qfno}.
+}
+\label{tab:qfno_overhead}
+\end{table}
+
+For the representative choice $N_c = N_s = 32$, $K = 4$ the total number of CZ gates is $8\,256$ per layer at a sequential circuit
+depth of $396$.
+Current superconducting and trapped-ion processors achieve two-qubit gate
+fidelities of \(99\)–\(99.9\%\)~\cite{Krantz_2019}.
+At \(99\%\) fidelity the overall circuit fidelity per layer is
+\[
+  0.99^{8256} \approx 10^{-36},
+\]
+and even at the optimistic \(99.9\%\) level it falls to
+$0.999^{8256}\approx 2.6\times10^{-4}$, rendering the output
+indistinguishable from noise for any practically relevant $(N_c,N_s)$.
+This positions the full QFNO squarely beyond near-term NISQ capabilities,
+motivating the shift to a photonic continuous-variable architecture in which
+the analogous operations are implemented by passive beam splitters —
+linear-optics elements that realise exact unitary rotations on the field
+quadratures without any qubit--qubit entangling interaction.
+The dominant noise source in photonic platforms is propagation
+loss~\cite{Flamini_2018}, which is qualitatively different from and
+typically far smaller than the coherent error rates of two-qubit gates on
+current qubit hardware.\\
+In summary, the qubit QFNO has two fundamental limitations: a spectral
+mismatch with the classical FNO (Eq.~\eqref{eq:parallel_qfl_sum}) and a
+prohibitive hardware overhead on qubit platforms, despite the RBS gate
+being natively a linear-optical element. These are the main motivations
+for the CV-QFNO introduced in Section~\ref{sec:cvqfno}.\\
+
+
+\subsection{Continuous-Variable Quantum Fourier Neural Operator}
+\label{sec:cvqfno}
+
+The qubit-based QFNO reviewed in Section~\ref{sec:qfno} encodes data in the
+unary subspace and implements the learnable spectral mixing through orthogonal
+rotations realised by RBS gates. Since an RBS gate is the discrete-variable
+analogue of a linear-optical beam splitter, the structure of the QFNO already
+suggests a natural connection with photonic hardware. Moving to a full
+CV formulation~\cite{Weedbrook_2012} makes this connection explicit: the
+Fourier transform, the trainable orthogonal mixing, and the suppression of
+unwanted modes can all be expressed directly in terms of Gaussian photonic
+operations.
+
+This reformulation also addresses a key limitation of the qubit construction.
+As shown in Section~\ref{sec:qfno}, the parallel QFNO architecture leaves the
+non-selected Fourier modes unchanged, rather than setting them to zero. This
+produces a systematic mismatch with the classical FNO spectral layer
+(cf.\ Eq.~\eqref{eq:parallel_qfl_sum}), whose action is explicitly truncated in
+Fourier space. In the CV setting, by contrast, unused modes can be erased
+directly by routing them through loss channels with transmissivity
+\(\eta=0\). Physically, this corresponds to sending the corresponding optical
+modes to a beam dump; mathematically, it removes their correlations with the
+active register. As a result, the CV-QFNO can reproduce the truncated spectral
+operator of the classical FNO exactly on the retained modes.
+
+The main contribution of this section is the construction of the CV-QFNO
+spectral layer in both one and two spatial dimensions. The guiding principle is
+a mode-wise organisation of the computation: each retained Fourier mode is
+assigned to an independent photonic branch, where it is isolated, mixed across
+the channel dimension by a trainable interferometer, and then transformed back
+to physical space. This design mirrors the role of modes in spectral
+decomposition methods such as Dynamic Mode Decomposition~\cite{schmid2010dmd}
+and spectral proper orthogonal decomposition~\cite{towne2018spod}, where the
+dynamics is analysed through independent frequency components. Here, however,
+the same mode-by-mode structure is embedded directly into the architecture of
+the neural operator.
+
+In the following, we describe the CV-QFNO layer step by step. We first recall
+the Gaussian encoding and the optical QFT, which provide the CV representation
+of the latent field and its Fourier transform. We then introduce the
+one-dimensional spectral mixing layer, based on \(K\) parallel photonic
+branches, and finally extend the construction to the two-dimensional case,
+where channel mixing requires a cross-circuit interferometric coupling.\\
+
+\noindent\textbf{Bipartite Gaussian encoding via TMS-SVD.}\\
+The goal of the encoding step is to embed the latent matrix
+$A \in \mathbb{R}^{N_c \times N_s}$ introduced in
+equation \ref{eq:A_def} into a quantum state, so that subsequent
+optical operations on that state implement the Fourier transform and
+the channel mixing of directly at the
+quantum level. To this end, we adopt the bipartite Gaussian encoding scheme
+of~\cite{marcandelli2026continuousvariablequantumfourierlayer}, which embeds
+the full matrix $A$ exactly into the covariance structure of a Gaussian state, a quantum state whose Wigner function is Gaussian
+in phase space~\cite{Weedbrook_2012}. Such a state is fully characterised by
+its mean vector \(\boldsymbol{\mu} = \langle \hat{\boldsymbol{r}} \rangle\) and its
+\emph{covariance matrix} \(\boldsymbol{\sigma}\), where
+\(\hat{\boldsymbol{r}} = (\hat{x}_{r_1}, \hat{x}_{r_2}, \hat{p}_{r_1},
+\hat{p}_{r_2})^\top\) collects all quadratures of both registers. The CV
+system consists of \(N_c + N_s\) bosonic modes, each equivalent to a quantum
+harmonic oscillator and described by a pair of conjugate quadrature operators
+\((\hat{x}_k, \hat{p}_k)\). The modes are partitioned into two registers:
+\(r_1\), containing \(N_c\) modes (one per channel), and \(r_2\), containing
+\(N_s\) modes (one per spatial sample).\\
+For a zero-mean state, \(\boldsymbol{\sigma}\) is a \(2(N_c{+}N_s)\times
+2(N_c{+}N_s)\) real symmetric positive matrix with block structure
+\begin{equation}\label{eq:blockcovariance}
+\boldsymbol{\sigma}
+=
+\begin{pmatrix}
+\sigma_{x_{r_1}x_{r_1}} & \sigma_{x_{r_1}x_{r_2}} & \sigma_{x_{r_1}p_{r_1}} & \sigma_{x_{r_1}p_{r_2}} \\
+\sigma_{x_{r_2}x_{r_1}} & \sigma_{x_{r_2}x_{r_2}} & \sigma_{x_{r_2}p_{r_1}} & \sigma_{x_{r_2}p_{r_2}} \\
+\sigma_{p_{r_1}x_{r_1}} & \sigma_{p_{r_1}x_{r_2}} & \sigma_{p_{r_1}p_{r_1}} & \sigma_{p_{r_1}p_{r_2}} \\
+\sigma_{p_{r_2}x_{r_1}} & \sigma_{p_{r_2}x_{r_2}} & \sigma_{p_{r_2}p_{r_1}} & \sigma_{p_{r_2}p_{r_2}}
+\end{pmatrix},
+\end{equation}
+where each block \(\sigma_{ab} = \tfrac{1}{2}\langle\{\hat{a} -
+\langle\hat{a}\rangle,\,\hat{b} - \langle\hat{b}\rangle\}\rangle\) collects
+the symmetrised second moments between the quadratures \(\hat{a}\) and
+\(\hat{b}\). The diagonal blocks describe the within-register variances, while
+the off-diagonal blocks \(\sigma_{x_{r_1}x_{r_2}}\) and
+\(\sigma_{p_{r_1}p_{r_2}}\) capture the inter-register correlations that
+will carry the encoded data.
+
+A naive entry-wise encoding via independent Two-Mode Squeezing (TMS) gates is
+not viable: TMS gates acting on overlapping modes do not commute, so
+successive applications alter the correlations established by earlier ones.
+Instead, the encoding is performed in the decoupled basis provided by the
+Singular Value Decomposition (SVD) of \(A\),
+\begin{equation}\label{eq:svd}
+    A = U\,\Sigma\, V^\top, \qquad
+    \Sigma = \mathrm{diag}(\sigma_1,\dots,\sigma_r),
+\end{equation}
+where \(U \in \mathbb{R}^{N_c \times N_c}\) and
+\(V \in \mathbb{R}^{N_s \times N_s}\) are real orthogonal matrices and
+\(\sigma_1 \ge \cdots \ge \sigma_r \ge 0\) are the singular values of \(A\),
+with \(r = \min(N_c, N_s)\). A TMS gate with squeezing parameter
+\begin{equation}\label{eq:squeeze_param}
+    r_k = \tfrac{1}{2}\,\mathrm{arcsinh}(\lambda\,\sigma_k), \qquad
+    \lambda > 0,
+\end{equation}
+is applied to the \(k\)-th mode pair \((r_1^{(k)},\,r_2^{(k)})\), producing
+an inter-register correlation
+\(\langle \hat{x}^{r_1}_k \hat{x}^{r_2}_k \rangle = \lambda\sigma_k\) while
+leaving all other mode pairs unentangled. Here \(\lambda\) is a global scaling
+factor that keeps the squeezing amplitudes within physically accessible bounds.
+Since the \(r\) pairs are disjoint, all TMS gates run in a single parallel
+layer of circuit depth one.
+
+The passive interferometers \(U\) and \(V\), each realised as a
+beam-splitter--phase-shifter network via the Clements rectangular
+decomposition~\cite{clements2017optimaldesignuniversalmultiport}, are then
+applied simultaneously to registers \(r_1\) and \(r_2\) respectively. A
+passive interferometer implementing a unitary \(W \in \mathrm{U}(m)\) acts on
+the quadratures as a symplectic transformation with matrix
+\(S_W = \bigl(\begin{smallmatrix}\mathrm{Re}(W) & -\mathrm{Im}(W) \\
+\mathrm{Im}(W) & \mathrm{Re}(W)\end{smallmatrix}\bigr)\), which maps
+\(\boldsymbol{\sigma} \mapsto S_W \boldsymbol{\sigma} S_W^\top\). Since \(U\) and \(V\) are
+real orthogonal (\(\mathrm{Im}(U) = \mathrm{Im}(V) = 0\)), the symplectic
+action reduces to a plain orthogonal rotation, and one can
+show~\cite{marcandelli2026continuousvariablequantumfourierlayer} that the
+\(x\)-quadrature inter-register block of \(\boldsymbol{\sigma}\) after both
+interferometers satisfies
+\begin{equation}\label{eq:tms_enc}
+    \sigma_{x_{r_1} x_{r_2}} = U\,\Sigma\, V^\top = A.
+\end{equation}
+The matrix \(A\) is therefore encoded \emph{exactly} in the
+\(\sigma_{x_{r_1}x_{r_2}}\) off-diagonal block of the covariance matrix,
+with \(\sigma_{p_{r_1}p_{r_2}} = -A\) and all cross \(x\)-\(p\)
+blocks vanishing identically. The overall encoding circuit has gate count
+\(\mathcal{O}(N_c^2 + N_s^2)\) and depth \(\mathcal{O}(\max(N_c, N_s))\),
+dominated by the two interferometric stages that run in parallel on their
+respective disjoint registers.\\
+
+
+\noindent\textbf{CV Quantum Fourier Transform.}\\
+The Cooley--Tukey butterfly structure of the classical FFT is reproduced in
+the CV setting by replacing each radix-2 stage with a \emph{50:50 beam
+splitter} preceded by a phase rotation \(R(\varphi_k)\). A key property of
+the bipartite encoding is that the full \(N_c\times N_s\) matrix \(A\) is
+stored simultaneously in the off-diagonal covariance block
+\(\sigma_{x_{r_1}x_{r_2}} = A\), so a single QFT applied to one register
+transforms \emph{all} rows or columns of \(A\) at once.\\
+Applying \(\mathrm{QFT}_c\) to the lower register \(r_2\) alone implements
+the symplectic map corresponding to \(F_{N_s}\) on the \(N_s\) modes of
+\(r_2\). Its action on the covariance block is
+\begin{equation}\label{eq:cv_qft_row}
+    \sigma'_{x_{r_1}x_{r_2}}
+    = \sigma_{x_{r_1}x_{r_2}}\,F_{N_s}^\top = A\,F_{N_s}^\top,
+\end{equation}
+i.e.\ the DFT is applied \emph{row-wise} to all \(N_c\) rows of \(A\)
+simultaneously. The circuit has depth \(\mathcal{O}(\log N_s)\) and gate
+count \(\mathcal{O}(N_s\log N_s)\) regardless of \(N_c\), versus the
+classical \(\mathcal{O}(N_c\,N_s\log N_s)\).\\
+Applying \(\mathrm{QFT}_r\) to the upper register \(r_1\) instead
+implements \(F_{N_c}\) on the \(N_c\) modes of \(r_1\):
+\begin{equation}\label{eq:cv_qft_col}
+    \sigma'_{x_{r_1}x_{r_2}}
+    = F_{N_c}\,\sigma_{x_{r_1}x_{r_2}} = F_{N_c}\,A,
+\end{equation}
+applying the DFT \emph{column-wise} to all \(N_s\) columns at once, with
+depth \(\mathcal{O}(\log N_c)\) and gate count \(\mathcal{O}(N_c\log N_c)\)
+versus the classical \(\mathcal{O}(N_c N_s\log N_c)\).\\
+Applying \(\mathrm{QFT}_r\) to \(r_1\) and \(\mathrm{QFT}_c\) to \(r_2\)
+simultaneously realises the full 2D DFT. The separability identity
+\begin{equation}\label{eq:2d_dft_sep}
+    \hat{A}_{mn} = \sum_{i,j} A_{ij}\,\omega_{N_c}^{mi}\,\omega_{N_s}^{nj}
+    \;\Longrightarrow\; \hat{A} = F_{N_c}\,A\,F_{N_s}^\top,
+    \qquad \omega_N = e^{-2\pi i/N},
+\end{equation}
+is directly reflected in the combined action on the covariance blocks.
+Because the covariance matrix is real-valued by definition, the complex
+matrix $\hat{A} = F_{N_c}\,A\,F_{N_s}^\top$ cannot be stored in a single
+block; instead, its real and imaginary parts are distributed across two
+off-diagonal blocks~\cite{marcandelli2026continuousvariablequantumfourierlayer}:
+\begin{equation}\label{eq:cv_qft_2d}
+\begin{aligned}
+    \sigma'_{x_{r_1}x_{r_2}}
+    &= \mathrm{Re}\!\left(F_{N_c}\,A\,F_{N_s}^\top\right)
+     = \mathrm{Re}(\hat{A}),\\
+    \sigma'_{x_{r_1}p_{r_2}}
+    &= \mathrm{Im}\!\left(F_{N_c}\,A\,F_{N_s}^\top\right)
+     = \mathrm{Im}(\hat{A}),
+\end{aligned}
+\end{equation}
+so that the full complex 2D DFT of $A$ is recovered as
+\begin{equation}\label{eq:cv_qft_full}
+    \hat{A} \;=\; \sigma'_{x_{r_1}x_{r_2}} + i\,\sigma'_{x_{r_1}p_{r_2}}.
+\end{equation}
+Since \(\mathrm{QFT}_r\) and \(\mathrm{QFT}_c\) act on disjoint registers
+they run in a single parallel step, with total gate count
+\(\mathcal{O}(N_c\log N_c + N_s\log N_s)\), compared with
+\(\mathcal{O}(N_c N_s\log(N_c N_s))\) for a classical 2D FFT.
+
+This bipartite storage of the Fourier coefficients has a direct consequence
+for the channel mixing layer. Each retained Fourier mode $k$ corresponds to
+column $k$ of the covariance matrix, which simultaneously carries
+$\mathrm{Re}(\hat{a}^{(k)})$ in $\sigma'_{x_{r_1}x_{r_2}}$ and
+$\mathrm{Im}(\hat{a}^{(k)})$ in $\sigma'_{x_{r_1}p_{r_2}}$, where
+$\hat{a}^{(k)} \in \mathbb{C}^{N_c}$ is the $k$-th complex Fourier mode
+vector across all channels. Applying a pyramidal interferometer
+$W^{(k)} \in O(N_c)$ to the channel register therefore acts on both blocks
+in parallel, implementing the mapping
+\begin{equation}\label{eq:cv_mixing_reIm}
+    \mathrm{Re}(\hat{a}^{(k)}) \mapsto W^{(k)}\mathrm{Re}(\hat{a}^{(k)}),
+    \qquad
+    \mathrm{Im}(\hat{a}^{(k)}) \mapsto W^{(k)}\mathrm{Im}(\hat{a}^{(k)}).
+\end{equation}
+By design, both QFNO and CV-QFNO restrict the channel-mixing operator to
+$O(N_c)$, so that the same real orthogonal matrix $W^{(k)}$ is applied
+independently to $\mathrm{Re}(\hat{a}^{(k)})$ and $\mathrm{Im}(\hat{a}^{(k)})$
+as in Eq.~\eqref{eq:qfno_ortho_mixing}, without the cross-coupling between
+real and imaginary components that characterises the classical FNO complex weight
+(cf.\ Eq.~\eqref{eq:fno_complex_mixing}). This architectural choice reduces the
+parameter count from $2N_c^2$ to $\tfrac{N_c(N_c-1)}{2}$ per retained mode,
+while improving gradient conditioning and reducing
+overfitting~\cite{li2021orthogonalDNN,wang2020orthogonalCNN,Monbroussou2025trainability},
+at the cost of a more restricted function class.
+
+While the restriction to $O(N_c)$ can in principle be lifted to $U(N_c)$ within
+the photonic framework to recover complex unitary channel mixing equivalent to the
+classical FNO (cf.\ Eq.~\eqref{eq:fno_complex_mixing}), we retain the real
+orthogonal parameterisation for consistency with the qubit formulation and for the
+training-efficiency reasons discussed in Section~\ref{sec:simulation}.\\
+
+The encoding and QFT steps described above follow directly the construction
+of~\cite{marcandelli2026continuousvariablequantumfourierlayer}. The novel
+contribution of the CV-QFNO lies in faithfully reproducing the action of
+$R_\phi$ in Eq.~\eqref{eq:FNO_layer}: after the Fourier transform, each
+retained mode $k$ must be mixed along the \emph{channel} dimension by an
+independent learnable weight matrix, while all non-selected modes are set to
+zero. The local $W$ branch of
+Eq.~\eqref{eq:FNO_layer} remains classical and is unchanged; it is the global
+convolution branch that requires a dedicated optical implementation. We now
+describe how this is achieved first for a 1D input and then for the 2D case.\\
+
+\noindent\textbf{1D architecture: $K$ parallel circuits.}
+
+In a discrete-variable setting, the one- or two-dimensional Quantum Fourier Layer could in principle be implemented through controlled operations on the upper (channel) register conditioned on the lower (spatial) register, but to avoid the resulting CNOT-type overhead one may instead adopt the Parallel QFNO strategy of Section 2.3, which directly inspires the present CV construction. The CV Gaussian formalism, however, only admits passive linear-optics operations, namely beam splitters and phase shifters, which act jointly on all modes and therefore cannot implement this type of conditional logic. As a result, sequential mode-selective weight application within a single circuit is not available in this framework. To overcome this limitation, we follow the intuition of the Parallel QFNO and run $K$ independent optical circuits in parallel, one for each retained Fourier mode $k \in \{1,\dots,K\}$. Each circuit receives the same latent matrix $A$ and proceeds as follows; a schematic representation is provided in Fig.~\ref{fig:cv_fno_1d}.\\ 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0] (f1) at (0,0)
+    {\CVcircuitd{\qw}{\gate{\eta{=}0}}{\gate{\eta{=}0}}{\gate{\eta{=}0}}};
+\end{tikzpicture}
+\caption{%
+  \textbf{CV-FNO spectral layer — branch $k=1$ (1D case).}
+  The latent matrix $A\in\mathbb{R}^{N_c\times N_s}$ is encoded via TMS-SVD
+  into the off-diagonal covariance block $\sigma_{x_{r_1}x_{r_2}}$, with
+  the $n$-mode upper register ($r_1$) and the $m$-mode lower register
+  ($r_2$). A row-wise $\mathrm{QFT}_c$ on the lower register places $\hat{A}$
+  in that block. The pyramidal interferometer $O(\theta_1)$ is applied to the
+  upper register; loss channels $\eta=0$ are applied to all lower-register
+  modes $j\neq 1$, leaving mode $k=1$ active. Each of the remaining $K-1$
+  branches is structurally identical, with weight $O(\theta_k)$ and mode $k$
+  left free. An $\mathrm{IQFT}_c$ followed by homodyne measurement yields the
+  output contribution of mode $k=1$.%
+}
+\label{fig:cv_fno_1d}
+\end{figure}
+
+As shown in Sec.~\ref{sec:cvqfno}, $A$ is loaded into a $(N_c+N_s)$-mode Gaussian
+state via TMS-SVD (Eq.~\eqref{eq:tms_enc}), setting
+$\sigma_{x_{r_1}x_{r_2}} = A$ and $\sigma_{x_{r_1}p_{r_2}} = 0$.
+Then, $\mathrm{QFT}_c$ is applied to the lower $N_s$-mode register and real and imaginary parts of $\hat{A}$ distribute across two covariance blocks:
+\begin{equation}\label{eq:cv_qft_1d_split}
+    \sigma'_{x_{r_1}x_{r_2}} = \mathrm{Re}(\hat{A}), \qquad
+    \sigma'_{x_{r_1}p_{r_2}} = \mathrm{Im}(\hat{A}),
+\end{equation}
+so that $\hat{A} = \sigma'_{x_{r_1}x_{r_2}} + i\,\sigma'_{x_{r_1}p_{r_2}}$,
+the CV analogue of Eq.~\eqref{eq:A_hat_def}.
+An orthogonal interferometer $O(\theta_k)\in O(N_c)$ acting on the upper
+register applies the same real matrix to both blocks simultaneously
+(cf.\ Eq.~\eqref{eq:cv_mixing_reIm}), which is the exact photonic analogue
+of the FNO applying a weight matrix to both the real and imaginary parts of
+each complex Fourier mode vector.
+For notational compactness, all subsequent operations in this section are
+written directly on the full complex matrix $\hat{A}$, with the understanding
+that each step acts equivalently on both covariance blocks.
+At this point, the first $K$ parallel circuits are assigned independent trainable pyramidal interferometers
+$O(\theta_k)$, with one interferometer for each retained Fourier mode $k \in \{1,\dots,K\}$. 
+We now focus on a generic $k$-th circuit; as will be shown below, the full spectral output is then recovered by summing the contributions of all $K$ circuits through the linearity of the inverse Fourier transform. In the $k$-th circuit, absent further constraints, applying $O(\theta_k)$ to the upper $N_c$-mode register would mix the channel dimension across all $N_s$ Fourier columns simultaneously, yielding
+\begin{equation}
+    \hat{A}'^{(k)} =
+    \begin{pmatrix}
+        O(\theta_k)\hat{v}_t(1) & \cdots & O(\theta_k)\hat{v}_t(N_s)
+    \end{pmatrix}
+    = O(\theta_k)\hat{A},
+\end{equation}
+which does not reproduce the mode-selective operation of Eq.~\eqref{eq:A_transformed}.
+
+To isolate the $k$-th mode, all lower-register modes $j \neq k$ are routed through loss channels with transmissivity $\eta = 0$, which replace those modes with vacuum and erase their correlations with the upper register. As a result, only the $k$-th column of $\hat{A}$ survives across the active covariance blocks, and the $k$-th parallel circuit produces the filtered Fourier contribution
+\begin{equation}
+    \hat{A}'^{(k)} =
+    \begin{pmatrix}
+        0 & \cdots & 0 & O(\theta_k)\hat{v}_t(k) & 0 & \cdots & 0
+    \end{pmatrix}
+    \in \mathbb{C}^{N_c \times N_s},
+\end{equation}
+where the only nonzero column is the $k$-th one, thereby realising Eq.~\eqref{eq:channel_mix_1d} exactly. The inverse Fourier transform is then applied independently within each parallel circuit. In the $k$-th branch this produces
+\begin{equation}
+    A'^{(k)} = \mathcal{F}^{-1}\!\left(\hat{A}'^{(k)}\right)
+    \in \mathbb{R}^{N_c \times N_s},
+\end{equation}
+and homodyne measurement returns the corresponding contribution to the latent output in the physical domain. The $K$ branches are combined only at this stage, by summing their measured outputs:
+\begin{equation}
+    A' = \sum_{k=1}^{K} A'^{(k)}
+    = \sum_{k=1}^{K} \mathcal{F}^{-1}\!\left(\hat{A}'^{(k)}\right).
+\end{equation}
+Using the linearity of $\mathcal{F}^{-1}$, one obtains
+\begin{equation}
+    A' = \mathcal{F}^{-1}\!\left(\sum_{k=1}^{K} \hat{A}'^{(k)}\right)
+    = \mathcal{F}^{-1}\!\left(
+    \begin{pmatrix}
+        O(\theta_1)\hat{v}_t(1) & \cdots & O(\theta_K)\hat{v}_t(K) & 0 & \cdots & 0
+    \end{pmatrix}
+    \right),
+\end{equation}
+thereby recovering exactly the filtered spectral structure of Eq.~\eqref{eq:transf_back}.\\
+
+\noindent\textbf{Optical resource count.}\\
+Since the CV-QFNO is built entirely from beam splitters and phase shifters, except for the $r$ two-mode squeezing gates used in the encoding step, it incurs no entangling-gate compilation overhead. Table~\ref{tab:cvqfno_overhead} summarises the circuit depth and beam-splitter count associated with each phase of a single CV-QFNO layer.
+
+\begin{table}[htbp]
+\captionsetup{font=footnotesize, skip=4pt}
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+
+\begin{minipage}{\linewidth}
+\centering
+\resizebox{0.8\linewidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+\textbf{Phase} & \textbf{Depth} & \textbf{Beam splitters} \\
+\midrule
+TMS-SVD encoding ($U$, $\Sigma$, $V$)
+  & $1 + \max(N_c,\,N_s)$
+  & $\tfrac{N_c(N_c-1)}{2} + \tfrac{N_s(N_s-1)}{2}$ \\
+CV-QFT$_c$
+  & $\log_2 N_s$
+  & $\tfrac{N_s}{2}\log_2 N_s$ \\
+Loss channels ($K$ circuits)
+  & $1$
+  & $K(N_s-1)$ \\
+CV-QFL ($K$ parallel pyramidal)
+  & $2N_c-3$
+  & $K\cdot\tfrac{N_c(N_c-1)}{2}$ \\
+CV-IQFT$_c$
+  & $\log_2 N_s$
+  & $\tfrac{N_s}{2}\log_2 N_s$ \\
+\midrule
+\textbf{Total}
+  & $\mathcal{O}(\max(N_c,N_s))$
+  & $\mathcal{O}(KN_c^2 + N_c^2 + N_s^2)$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
+
+\caption{%
+    Optical resources per phase of a single CV-QFNO layer ($K$ parallel
+    circuits). BS denotes a passive beam splitter; the encoding step
+    additionally requires $r=\min(N_c,N_s)$ two-mode squeezers (depth~1).
+    Interferometer counts use the Clements rectangular
+    decomposition~\cite{clements2017optimaldesignuniversalmultiport}.
+}
+\label{tab:cvqfno_overhead}
+\end{table}
+
+For the representative choice $N_c = N_s = 32$ and $K = 4$, the above expressions yield a total of $3\,260$ passive beam splitters and $32$ two-mode squeezers, at an overall sequential depth of $105$. By comparison, the corresponding qubit QFNO layer requires $8\,256$ CZ gates at depth $396$ (Table~\ref{tab:qfno_overhead}). Since beam splitters are low-loss passive optical elements~\cite{Flamini_2018}, the fidelity argument that renders the qubit implementation impractical does not carry over to the CV setting, making the CV-QFNO a substantially more realistic photonic architecture. We note, however, that the TMS-SVD encoding requires a classical singular value decomposition of the input matrix prior to each forward pass, introducing an additional preprocessing cost of order $\mathcal{O}(\min(N_c,N_s)^2\max(N_c,N_s))$, which is absent in both the qubit and classical FNO pipelines and should therefore be accounted for in any end-to-end latency comparison.\\
+At the same time, it is important to acknowledge the practical limitations of the present construction. Although the CV-QFNO removes the severe entangling-gate overhead of the qubit formulation, a full hardware realisation of the architecture considered here remains far beyond current photonic quantum technology, especially because the model requires multiple parallel optical branches and precise control of Gaussian operations, loss channels, and readout. In addition, quantum machine learning training remains hybrid, with parameter optimisation performed classically, so that any potential advantage at the circuit level must be weighed against the substantial optimisation overhead of the full training loop. For these reasons, the CV-QFNO should presently be regarded primarily as a theoretical and architectural framework, useful for showing how a continuous-variable quantum Fourier neural operator could be constructed in a manner faithful to the spectral structure of the classical FNO. For classical PDE problems on classical hardware, the standard FNO remains by far the most practical and effective choice, and the main value of the CV formulation lies not in immediate applicability, but in clarifying what a coherent photonic quantum analogue of the FNO would look like.\\
+
+\noindent\textbf{2D architecture: $K_xK_y$ parallel branches.}
+
+In the two-dimensional setting, the latent representation is the tensor
+$A \in \mathbb{R}^{N_c \times N_x \times N_y}$ introduced in
+Eq.~\eqref{eq:A_def_2d}. Unlike the 1D case, the three-index structure
+(channel, $x$-spatial, and $y$-spatial) does not admit, within the present
+Gaussian construction, a direct bipartite encoding that preserves the desired
+separation between channel mixing and the two spatial Fourier directions.
+For this reason, we allocate $N_c$ independent optical circuits, one for each
+channel $l$, and encode in the $l$-th circuit the spatial slice
+$A_{l,:,:} \in \mathbb{R}^{N_x \times N_y}$ via TMS-SVD into a bipartite
+Gaussian state with registers $r_x$ ($N_x$ modes) and $r_y$ ($N_y$ modes).
+By Eq.~\eqref{eq:tms_enc}, the off-diagonal covariance block in the $l$-th
+circuit satisfies
+\begin{equation}
+    \sigma^{(l)}_{x_{r_x}x_{r_y}} = A_{l,:,:},
+    \qquad l = 1,\dots,N_c.
+\end{equation}
+
+A two-dimensional CV-QFT is then applied independently within each circuit by
+acting simultaneously with $\mathrm{QFT}_x$ on register $r_x$ and
+$\mathrm{QFT}_y$ on register $r_y$, as in Eq.~\eqref{eq:cv_qft_2d}.
+Because the 2D DFT result
+$\hat{A}_{l,:,:} = F_{N_x}\,A_{l,:,:}\,F_{N_y}^\top \in \mathbb{C}^{N_x\times N_y}$
+is complex, real and imaginary parts are distributed across two covariance
+blocks:
+\begin{equation}\label{eq:cv_qft_2d_l}
+    \sigma^{(l)}_{x_{r_x}x_{r_y}} \;\longmapsto\; \mathrm{Re}(\hat{A}_{l,:,:}),
+    \qquad
+    \sigma^{(l)}_{x_{r_x}p_{r_y}} \;\longmapsto\; \mathrm{Im}(\hat{A}_{l,:,:}),
+\end{equation}
+so that
+$\hat{A}_{l,k_1,k_2}
+ = (\sigma^{(l)}_{x_{r_x}x_{r_y}}
+ + i\,\sigma^{(l)}_{x_{r_x}p_{r_y}})_{k_1,k_2}$
+(cf.\ Eq.~\eqref{eq:cv_qft_full}).
+The trainable pyramidal interferometer $O(\theta_{k_1,k_2})\in O(N_c)$ acting
+across the $N_c$ circuits applies the same real orthogonal matrix simultaneously
+to both covariance blocks,
+\begin{equation}\label{eq:cv_mix_2d_reIm}
+    \mathrm{Re}(\hat{v}_t(k_1,k_2))
+    \;\mapsto\; O(\theta_{k_1,k_2})\,\mathrm{Re}(\hat{v}_t(k_1,k_2)),
+    \qquad
+    \mathrm{Im}(\hat{v}_t(k_1,k_2))
+    \;\mapsto\; O(\theta_{k_1,k_2})\,\mathrm{Im}(\hat{v}_t(k_1,k_2)),
+\end{equation}
+the two-dimensional analogue of Eq.~\eqref{eq:cv_mixing_reIm}.
+For notational compactness, the remainder of this section writes all operations
+on the full complex quantities $\hat{A}_{l,:,:}$ and $\hat{v}_t(k_1,k_2)$,
+with the understanding that each step acts equivalently on both covariance
+blocks.
+
+We now focus on a fixed retained mode pair $(k_1,k_2)$ with
+$k_1 \in \{1,\dots,K_x\}$ and $k_2 \in \{1,\dots,K_y\}$; the full output is
+then recovered by summing the contributions of all retained mode pairs, as we have previously done in the one-dimensional problem. To isolate the pair $(k_1,k_2)$, all $r_x$-modes $i \neq k_1$
+and all $r_y$-modes $j \neq k_2$ are routed through loss channels with
+transmissivity $\eta = 0$, see Fig. \ref{fig:cv_fno_3d}. This erases all correlations except those associated
+with the selected Fourier entry, so that in the $l$-th circuit only the scalar
+coefficient $\hat{A}_{l,k_1,k_2}$ survives. Collecting these coefficients
+across the $N_c$ circuits defines the channel vector
+\begin{equation}
+    \hat{v}_t(k_1,k_2)
+    =
+    \bigl(
+    \hat{A}_{1,k_1,k_2},\dots,\hat{A}_{N_c,k_1,k_2}
+    \bigr)^\top
+    \in \mathbb{C}^{N_c}.
+\end{equation}
+
+A trainable pyramidal interferometer
+$O(\theta_{k_1,k_2}) \in O(N_c)$ then acts across the $N_c$ circuits on the
+first register ($r_x$), connecting the $k_1$-th mode wire of each circuit into
+a shared beam-splitter network. Because $r_x$ carries the row index of each
+covariance block, this action corresponds to a left-multiplication and
+implements the channel-mixing operation of Eq.~\eqref{eq:channel_mix_2d}:
+\begin{equation}
+    \hat{v}_t(k_1,k_2)
+    \;\longmapsto\;
+    O(\theta_{k_1,k_2})\,\hat{v}_t(k_1,k_2).
+\end{equation}
+
+Equivalently, the branch associated with the retained mode pair $(k_1,k_2)$
+produces the filtered Fourier contribution
+\begin{equation}
+    \hat{A}'^{(k_1,k_2)}_{l,i,j}
+    =
+    \begin{cases}
+        \bigl[O(\theta_{k_1,k_2})\,\hat{v}_t(k_1,k_2)\bigr]_l,
+        & (i,j) = (k_1,k_2),\\
+        0, & \text{otherwise,}
+    \end{cases}
+\end{equation}
+that is, a tensor whose only nonzero spatial-frequency entry is the selected
+mode pair $(k_1,k_2)$.
+
+The two-dimensional inverse Fourier transform is then applied independently
+within each branch, yielding the corresponding contribution in the physical
+domain. After homodyne measurement, the full latent output is recovered by
+summing the contributions of all retained mode pairs:
+\begin{equation}
+    A'
+    =
+    \sum_{k_1=1}^{K_x}\sum_{k_2=1}^{K_y}
+    \mathcal{F}_{2D}^{-1}\!\left(\hat{A}'^{(k_1,k_2)}\right).
+\end{equation}
+By linearity of $\mathcal{F}_{2D}^{-1}$, this can be written as
+\begin{equation}
+    A'
+    =
+    \mathcal{F}_{2D}^{-1}\!\left(
+    \sum_{k_1=1}^{K_x}\sum_{k_2=1}^{K_y}
+    \hat{A}'^{(k_1,k_2)}
+    \right),
+\end{equation}
+which exactly reconstructs the filtered spectral tensor of
+Eq.~\eqref{eq:transf_back_2d}. A schematic representation of a single
+mode-pair branch is shown in Fig.~\ref{fig:cv_fno_3d}.
+\begin{figure}[h]
+\centering
+\scalebox{0.65}{%
+\begin{tikzpicture}
+
+  \node[inner sep=0] (f1) at (0, 0)
+    {\CVcircuit{\gate{\eta{=}0}}{\gate{\eta{=}0}}{k_1}{\gate{\eta{=}0}}{\gate{\eta{=}0}}{k_2}{\gate{\eta{=}0}}{\gate{\eta{=}0}}};
+  \node[inner sep=0, below=0.6cm of f1] (fd) {$\vdots$};
+  \node[inner sep=0, below=0.6cm of fd] (f2)
+    {\CVcircuit{\gate{\eta{=}0}}{\gate{\eta{=}0}}{k_1}{\gate{\eta{=}0}}{\gate{\eta{=}0}}{k_2}{\gate{\eta{=}0}}{\gate{\eta{=}0}}};
+
+  \draw[decorate, decoration={brace, amplitude=9pt, mirror}, thick]
+    ([xshift=-0.5cm]f1.north west) -- ([xshift=-0.5cm]f2.south west)
+    node[midway, left=12pt] {$N_c$};
+
+  \coordinate (fP1) at ([xshift=0.3cm, yshift=-1.52cm]f1.north);
+  \coordinate (fP2) at ([xshift=0.3cm, yshift=-1.52cm]f2.north);
+  \draw[thick] (fP1) -- (fP2);
+  \filldraw (fP1) circle (2.5pt);
+  \filldraw (fP2) circle (2.5pt);
+  \node[above=0.3pt] at (fP1) {$O(\theta_{k_1,k_2})$};
+
+\end{tikzpicture}}
+\caption{%
+  \textbf{CV-FNO spectral layer — mode pair $(k_1,k_2)$ (2D case).}
+  $N_c$ optical circuits run in parallel, one per channel $l$.
+  Each circuit encodes the 2D slice $A_{l,:,:}$ via TMS-SVD and applies a
+  2D CV-QFT on both registers. The pyramidal interferometer
+  $O(\theta_{k_1,k_2})$ connects the $k_1$-th upper-register wire across
+  all $N_c$ circuits, mixing the channel dimension for all column modes.
+  Loss channels $\eta=0$ on upper-register modes $i\neq k_1$ and
+  lower-register modes $j\neq k_2$ then isolate the target mode pair,
+  realising Eq.~\eqref{eq:channel_mix_2d}. Homodyne measurement yields the
+  output contribution of mode pair $(k_1,k_2)$.%
+}
+\label{fig:cv_fno_3d}
+\end{figure}
+
+\noindent\textbf{Optical resource count (2D).}\\
+The 2D layer comprises $N_c \times K_x K_y$ parallel circuit instances — one
+per channel per retained mode pair — plus $K_x K_y$ cross-circuit
+interferometers for channel mixing.
+Table~\ref{tab:cvqfno_overhead_2d} summarises the resource budget.
+
+\begin{table}[htbp]
+\captionsetup{font=footnotesize, skip=4pt}
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+
+\begin{minipage}{\linewidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+\textbf{Phase} & \textbf{Depth} & \textbf{Beam splitters (total)} \\
+\midrule
+TMS-SVD encoding ($N_c$ circuits per branch)
+  & $1 + \max(N_x,\,N_y)$
+  & $N_c K_x K_y\!\left[\tfrac{N_x(N_x-1)}{2}+\tfrac{N_y(N_y-1)}{2}\right]$ \\
+2D CV-QFT (both registers in parallel)
+  & $\max(\log_2 N_x,\,\log_2 N_y)$
+  & $N_c K_x K_y\!\left[\tfrac{N_x}{2}\log_2 N_x+\tfrac{N_y}{2}\log_2 N_y\right]$ \\
+Loss channels ($r_x$ and $r_y$)
+  & $1$
+  & $N_c K_x K_y\,(N_x + N_y - 2)$ \\
+Channel mixing $O(\theta_{k_1,k_2})$ ($K_x K_y$ interferometers)
+  & $2N_c-3$
+  & $K_x K_y\cdot\tfrac{N_c(N_c-1)}{2}$ \\
+2D CV-IQFT (both registers in parallel)
+  & $\max(\log_2 N_x,\,\log_2 N_y)$
+  & $N_c K_x K_y\!\left[\tfrac{N_x}{2}\log_2 N_x+\tfrac{N_y}{2}\log_2 N_y\right]$ \\
+\midrule
+\textbf{Total}
+  & $\mathcal{O}(\max(N_x,N_y,N_c))$
+  & $\mathcal{O}\!\left(N_c K_x K_y(N_x^2+N_y^2) + K_x K_y N_c^2\right)$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
+
+\caption{%
+    Optical resources per phase of a single CV-QFNO layer in the 2D case
+    ($K_x K_y$ retained mode pairs, $N_c$ channels).
+    Depths of phases acting on disjoint registers are computed in parallel;
+    the sequential circuit depth is dominated by the encoding and the channel
+    mixing interferometer.
+    Interferometer counts use the Clements rectangular
+    decomposition~\cite{clements2017optimaldesignuniversalmultiport}.
+}
+\label{tab:cvqfno_overhead_2d}
+\end{table}
+
+Compared with the 1D case (Table~\ref{tab:cvqfno_overhead}), the sequential
+depth grows only modestly: the 2D QFT replaces a single-register transform
+with a parallel two-register transform (depth $\max(\log_2 N_x, \log_2 N_y)$
+instead of $\log_2 N_s$), leaving the overall depth dominated by the encoding
+and channel-mixing stages. The beam-splitter count, however, scales as
+$\mathcal{O}(N_c K_x K_y (N_x^2 + N_y^2))$, reflecting the $N_c$ parallel
+circuit copies required by the 2D architecture; this additional cost is a direct
+consequence of the three-index structure of the 2D latent tensor and is shared
+by any photonic implementation of the 2D operator.\\
+
+
+%-----------------------------------------------------------------------
+\subsection{Simulation Setup and Orthogonal Parameterisation}
+\label{sec:simulation}
+%-----------------------------------------------------------------------
+
+The FNO, QFNO, and CV-QFNO are algorithmically distinct architectures rooted
+in different computational substrates and physical principles: classical tensor
+operations, qubit circuits restricted to a structured Hilbert subspace, and
+Gaussian photonic modes, respectively. Despite these differences, all three
+models admit exact classical linear-algebraic representations. The quantum
+gates and optical transformations appearing in QFNO and CV-QFNO can therefore
+be replaced by their corresponding matrix actions, allowing the full
+architectures to be simulated and trained in PyTorch without introducing an
+additional approximation of the underlying circuit model. This is the standard
+validation strategy in quantum-inspired machine learning prior to the
+availability of hardware capable of running the complete architecture at the
+required scale~\cite{kerenidis2022quantummachinelearningsubspace,jain2024qfno,Cherrat_2024},
+and it is the approach adopted in this work.
+
+In the numerical experiments, the three models share the same overall
+neural-operator structure, consisting of a lifting map, four spectral blocks,
+and a final projection. They differ only in the spectral convolution layer,
+where the quantum-inspired structure enters. In the classical FNO, each
+retained Fourier mode is mixed across the channel dimension by an
+unconstrained complex matrix
+\(R_\phi^{(k)} \in \mathbb{C}^{N_c \times N_c}\). In QFNO and CV-QFNO, this
+operation is replaced by an orthogonal matrix
+\(W^{(k)} \in O(N_c)\), reflecting the unitary or passive-interferometric
+origin of the corresponding quantum transformation. Earlier
+quantum-inspired networks typically construct such orthogonal matrices as
+ordered products of \(M=N_c(N_c-1)/2\) Givens rotations,
+\[
+    W =
+    G_{i_1j_1}(\theta_1)\,
+    G_{i_2j_2}(\theta_2)\,
+    \cdots\,
+    G_{i_Mj_M}(\theta_M),
+\]
+thereby mirroring the gate-by-gate structure of RBS circuits or optical
+beam-splitter networks~\cite{kerenidis2022quantummachinelearningsubspace,
+orthoNN,Cherrat_2024}. Although physically natural, this representation is
+less convenient for classical training, since the matrix \(W\) must be
+reconstructed at every forward pass through a sequential product of
+\(\mathcal{O}(N_c^2)\) rotation factors.
+
+In this work, both QFNO and CV-QFNO instead use a matrix-exponential
+parameterisation of the orthogonal spectral-mixing matrices. For each retained
+mode, we introduce a skew-symmetric generator
+\(A \in \mathbb{R}^{N_c \times N_c}\), with \(A^\top=-A\), whose independent
+upper-triangular entries are the trainable parameters:
+\begin{equation}
+    A_{ij} = \theta_{ij},\quad A_{ji} = -\theta_{ij}
+    \quad\text{for } i < j,\qquad A_{ii} = 0,
+    \qquad
+    W^{(k)} = \exp(A).
+    \label{eq:matexp}
+\end{equation}
+This guarantees orthogonality by construction, since
+\(\exp(A)^\top=\exp(A^\top)=\exp(-A)=\exp(A)^{-1}\). The parameterisation uses
+exactly \(M=N_c(N_c-1)/2\) free parameters, the same number as the Givens
+decomposition, but avoids the explicit sequential product of rotations during
+training. In PyTorch, the exponential is evaluated by
+\texttt{torch.linalg.matrix\_exp}, which uses scaling-and-squaring methods
+with Padé approximants~\cite{higham2005scaling}, at computational cost
+\(\mathcal{O}(N_c^3)\). This cost belongs only to the classical simulation:
+on a physical CV photonic device, a trained orthogonal transformation would be
+compiled into beam-splitter and phase-shifter settings, for instance through
+the Clements decomposition~\cite{clements2017optimaldesignuniversalmultiport},
+and executed by passive propagation through the interferometric network rather
+than by explicit matrix exponentiation.
+
+The remaining distinction between QFNO and CV-QFNO concerns the treatment of
+Fourier modes beyond the retained cutoff. In the classical FNO, non-retained
+modes are set to zero before applying the inverse Fourier transform. CV-QFNO
+reproduces this operation exactly in the simulated model by initialising the
+output spectrum to zero and writing only the retained, orthogonally mixed
+modes; this is the classical linear-algebraic counterpart of routing the
+non-selected optical modes through loss channels with transmissivity
+\(\eta=0\). QFNO, by contrast, follows the behaviour of the parallel qubit
+construction: the full input spectrum is copied, and only the retained modes
+are overwritten by the mixed values. The modes beyond the cutoff therefore
+remain unchanged, because they are not explicitly discarded by the qubit
+circuit. This difference is the source of the systematic spectral
+contamination discussed in Section~\ref{sec:qfno}.
+
+The simulations reported here should therefore be interpreted as a classical
+validation of the proposed architectures, not as a demonstration of quantum
+computational advantage. Since every quantum or photonic operation is replaced
+by its matrix equivalent and executed on a GPU, the resulting pipeline is a
+classical algorithm: it does not realise quantum speedup, exponential
+state-space compression, or genuine quantum parallelism. Its purpose is
+architectural. The experiments show that the CV formulation provides a
+spectrally faithful and hardware-compatible quantum analogue of the FNO layer,
+with a native mechanism for exact mode suppression and a direct mapping of
+Fourier and mixing operations onto Gaussian photonic primitives. Any practical
+computational advantage would require deployment on native photonic hardware,
+where these transformations are carried out by the physical propagation of
+light rather than by explicit matrix multiplication, or the use of
+non-Gaussian resources leading to regimes not efficiently captured by classical
+Gaussian emulation. These perspectives are discussed further in the conclusion.
+
+All simulations were run on a workstation equipped with an Intel Core
+i7-14700F processor, 32\,GB DDR5 RAM, and an NVIDIA GeForce RTX~4070 GPU with
+12\,GB of GDDR6X VRAM. PyTorch training was accelerated on the GPU using CUDA.

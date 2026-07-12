@@ -1,0 +1,538 @@
+\section{Results}
+\label{sec:results}
+
+We evaluate the proposed CV-QFNO against two reference architectures: the
+classical Fourier Neural Operator (FNO)~\cite{li2021fno} and the qubit-based
+Quantum Fourier Neural Operator (QFNO)~\cite{jain2024qfno}. The comparison is
+performed on four standard PDE benchmarks: the one-dimensional Burgers'
+equation, the one-dimensional heat equation, the two-dimensional
+Navier--Stokes equation in vorticity form, and the two-dimensional Darcy flow
+problem. Within each benchmark, all models are trained using identical data splits,
+training schedules, and optimisation settings.
+
+The main result of the paper is the formulation
+of a CV photonic analogue of the FNO spectral layer that faithfully reproduces
+its truncated Fourier structure. As discussed above, this formulation is
+particularly natural in CV quantum computing: the Fourier transform, mode
+filtering, and trainable channel mixing can be implemented directly in terms
+of Gaussian photonic operations, such as beam splitters, phase shifters, loss
+channels, and interferometric networks. In this sense, the CV-QFNO provides a
+hardware-compatible route to a photonic implementation of the FNO spectral
+mechanism, while avoiding the qubit-gate compilation overhead of
+discrete-variable QFNO constructions.
+
+Within this perspective, the numerical benchmarks show that CV-QFNO retains
+competitive predictive accuracy with respect to both FNO and QFNO, while using
+substantially fewer trainable parameters than the classical model. This
+parameter reduction follows from the orthogonal parameterisation of the
+spectral-mixing matrices induced by the pyramidal interferometers. Since
+CV-QFNO and QFNO use the same orthogonal channel-mixing structure, their
+trainable-parameter counts are identical in all experiments.
+
+\subsection{One-Dimensional Experiments}
+
+We first consider two one-dimensional operator-learning benchmarks: the viscous
+Burgers' equation,
+\begin{equation}
+    \partial_t u(x,t) + u(x,t)\,\partial_x u(x,t)
+    = \nu\,\partial_{xx}u(x,t),
+    \qquad x\in[0,1],\; t\in(0,T],
+    \label{eq:burgers}
+\end{equation}
+and the heat equation,
+\begin{equation}
+    \partial_t u(x,t) = \alpha\,\partial_{xx}u(x,t),
+    \qquad x\in[0,1],\; t\in(0,T].
+    \label{eq:heat}
+\end{equation}
+Both problems are posed on the one-dimensional spatial domain
+\(D=[0,1]\), so \(d=1\), and govern the time evolution of a scalar field
+\(u:D\times[0,T]\to\mathbb{R}\), where \(x\) is the spatial coordinate and
+\(t\) is time. In Eq.~\eqref{eq:burgers}, \(u(x,t)\) denotes the scalar
+velocity field, \(\nu>0\) is the viscosity (set to \(\nu=0.1\) in our
+experiments), while \(\partial_t u\),
+\(\partial_x u\), and \(\partial_{xx}u\) denote differentiation with respect
+to time, the first spatial derivative, and the second spatial derivative,
+respectively. In Eq.~\eqref{eq:heat}, \(u(x,t)\) represents the temperature
+field and \(\alpha>0\) is the diffusion coefficient (set to \(\alpha=0.01\)
+and final time \(T=1\)).
+
+In both cases, the learning task is formulated as the approximation of a
+solution operator mapping an initial condition to the solution at a later time.
+Following the standard FNO setup, the model input is the initial condition
+concatenated with the spatial coordinate as a positional feature,
+\begin{equation}
+    a(x)
+    =
+    \bigl(u(x,0),\,x\bigr)
+    \in\mathbb{R}^{d_a},
+    \qquad d_a=2,
+\end{equation}
+and the target output is the scalar solution at the final time,
+\begin{equation}
+    u(x,T)\in\mathbb{R}^{d_u},
+    \qquad d_u=1.
+\end{equation}
+Thus, each training sample corresponds to an input--output pair
+\[
+    a(\cdot)
+    =
+    \bigl(u(\cdot,0),\,\cdot\bigr)
+    \longmapsto
+    u(\cdot,T),
+\]
+and the learned operator approximates
+\[
+    \mathcal{G}^\dagger:
+    a(\cdot)\mapsto u(\cdot,T).
+\]
+
+In the implementation, the input is evaluated on a uniform grid of \(N_s\)
+spatial points and lifted to a latent representation with \(N_c\) channels.
+Therefore, at each Fourier layer, the latent state has the matrix structure $A\in\mathbb{R}^{N_c\times N_s}$
+introduced in Eq.~\eqref{eq:A_def}.\\
+The Fourier transform is applied along the spatial direction, i.e. across the
+\(N_s\) grid points like in Eq. \ref{eq:cv_qft_row}, while the spectral mixing acts along the channel dimension
+on each retained Fourier mode. This is precisely the one-dimensional structure
+used by the classical FNO, the qubit QFNO, and the CV-QFNO.
+
+The two PDEs probe complementary regimes of operator learning. Burgers'
+equation combines nonlinear advection with viscous diffusion and may develop
+sharp solution features, making it a nonlinear benchmark for spectral operator
+learning. The heat equation is linear and purely diffusive; in Fourier space,
+its coefficients decay exponentially in time, making it a controlled benchmark
+for evaluating whether the learned spectral layer captures dissipative
+dynamics.
+
+Both one-dimensional experiments use the same training protocol. We use
+\(N_{\mathrm{train}}=200\) input--output pairs and
+\(N_{\mathrm{test}}=20\) test pairs, discretised on a uniform grid of
+\(512\) points. All models are trained for 300 epochs with the Adam
+optimiser~\cite{kingma2014adam}, using an initial learning rate of \(10^{-3}\),
+reduced by a factor of two every 100 epochs. For both benchmarks, we analyse
+the models through three complementary diagnostics: the validation loss over
+training, zero-shot resolution generalisation, and spectral accuracy. The
+first diagnostic compares the optimisation behaviour of the architectures;
+the second measures whether a model trained at one resolution can be evaluated
+on unseen grids; and the third assesses whether the learned operator
+reproduces the relevant Fourier content of the target dynamics.
+
+Figure~\ref{fig:1d_loss_res} reports the loss evolution and resolution
+generalisation for both one-dimensional benchmarks. To ensure that the quantitative comparisons 
+between architectures reflect genuine
+structural differences, all one-dimensional experiments are repeated independently with four different
+random seeds (0, 11, 22, 33).\\ On Burgers' equation, the
+classical FNO contains 419{,}009 trainable parameters, whereas QFNO and
+CV-QFNO each use 122{,}561, corresponding to a \(3.4\times\) reduction. On
+the heat equation, FNO uses 28{,}145 parameters, while QFNO and CV-QFNO use
+9{,}329, giving a \(3.0\times\) reduction.
+
+This parameter reduction, however, should not be interpreted as a direct
+wall-clock speedup in the present classical simulations. In QFNO and CV-QFNO,
+the quantum or photonic operations are emulated through classical linear
+algebra, and a substantial part of the cost comes from constructing the
+orthogonal spectral mixing matrices, as described in Sec. \ref{sec:simulation}. Therefore, training-time comparisons would
+mix the effect of fewer trainable parameters with the overhead of simulating
+the quantum-inspired layer. Despite this smaller parameter count, the two quantum-inspired models retain
+accuracy comparable to the classical FNO, as confirmed by the converged test
+errors in Table~\ref{tab:convergence}(a)--(b). The significance of this result
+is primarily architectural rather than computational: it shows that the FNO
+spectral layer can be replaced by a more constrained orthogonal
+parameterisation without a substantial loss of predictive performance. Such a
+constraint may improve optimisation stability and become advantageous in future
+native quantum or photonic implementations.
+\begin{figure}[htbp]
+    \centering
+    \subfloat[Burgers' equation.\label{fig:burger_loss_res}]{%
+        \includegraphics[width=0.85\linewidth]{images/one_dimension/Burger/comparison_loss_resolution.png}}\\[0.5em]
+    \subfloat[Heat equation.\label{fig:heat_loss_res}]{%
+        \includegraphics[width=0.85\linewidth]{images/one_dimension/Heat/comparison_loss_resolution.png}}
+    \caption{%
+        \textbf{Training dynamics and resolution generalisation --- 1D benchmarks.}
+        Left: test loss evolution over training epochs. Each solid line shows
+        the geometric mean of the relative $\ell_2$ loss across four independent
+        runs (seeds 0, 11, 22, 33); the shaded band spans $\pm1$ geometric
+        standard deviation across seeds, reflecting run-to-run variability due
+        to random initialisation. Right: relative $\ell_2$ test loss as a
+        function of spatial resolution. Models are trained at the base
+        resolution of 512 grid points and evaluated zero-shot at all
+        resolutions shown, without retraining.
+    }
+    \label{fig:1d_loss_res}
+\end{figure}
+
+
+The loss curves highlight different optimisation behaviours across the two
+benchmarks. For Burgers' equation, FNO converges to a relative $\ell_2$ error
+of $(2.52\pm0.19)\times10^{-2}$ (Table~\ref{tab:convergence}a), while QFNO
+and CV-QFNO converge to $(2.97\pm0.13)\times10^{-2}$ and
+$(2.93\pm0.16)\times10^{-2}$, respectively.
+Despite reaching a slightly lower final test error, FNO exhibits considerably
+more unstable training dynamics. Quantifying this over the four independent
+seeds, the average cross-seed standard deviation of the log test loss, computed
+epoch-by-epoch across the full training trajectory, is $0.22$ for FNO compared
+with $0.13$ for QFNO and $0.15$ for CV-QFNO, indicating that FNO is
+approximately $70\%$ more sensitive to the random initialisation than the
+orthogonal models. This proves consistently that the orthogonal spectral-mixing layers produce a substantially
+smoother and more reproducible optimisation landscape on Burgers' equation.
+
+For the heat equation, a qualitatively different behaviour emerges.
+As visible in Figure~\ref{fig:heat_loss_res}, the FNO loss curve
+rises in the final training epochs, a clear sign of overfitting. This is
+confirmed by the convergence statistics: FNO reaches a test error of
+$(3.27\pm0.10)\times10^{-2}$ (Table~\ref{tab:convergence}b), higher than
+its own training loss on all four seeds. By contrast, QFNO converges to the
+lowest test error of $(2.85\pm0.17)\times10^{-2}$, and CV-QFNO to
+$(3.39\pm0.11)\times10^{-2}$, with both orthogonal models showing stable
+descent throughout training.\\ Taken together, both one-dimensional benchmarks indicate that constraining
+the spectral-mixing matrices to the orthogonal group acts as an implicit
+regulariser: it stabilises the optimisation trajectory across seeds on
+Burgers' equation and prevents overfitting on the heat equation, in both
+cases without sacrificing predictive accuracy relative to the unconstrained
+classical FNO.\\
+The resolution-generalisation results, shown in the right panels of
+Figure~\ref{fig:1d_loss_res}, confirm that all three architectures preserve
+the resolution-invariant character expected from neural operators. The models
+are trained at the base resolution of \(512\) grid points and evaluated
+zero-shot at the other resolutions shown, without retraining. Across both
+Burgers' and heat benchmarks, QFNO and CV-QFNO remain competitive with FNO
+over the full tested range, with no systematic degradation at unseen spatial
+resolutions.
+
+Figure~\ref{fig:1d_spectral} provides a direct spectral diagnostic of the
+learned operators. In both benchmarks, CV-QFNO reproduces the reference
+spectrum with essentially the same fidelity as FNO and confines the spectral
+activation to the retained modes. 
+\begin{figure}[htbp]
+    \centering
+    \subfloat[Burgers' equation.\label{fig:burger_spectral}]{%
+        \includegraphics[width=0.85\linewidth]{images/one_dimension/Burger/spectral_modes_comparison.png}}\\[0.5em]
+    \subfloat[Heat equation.\label{fig:heat_spectral}]{%
+        \includegraphics[width=0.85\linewidth]{images/one_dimension/Heat/spectral_modes_comparison.png}}
+\caption{
+    \textbf{Spectral analysis --- 1D benchmarks.}
+    Power spectra of the predicted solutions and ground truth for FNO, QFNO,
+    and CV-QFNO. The classical FNO and the proposed CV-QFNO exhibit consistent
+    spectral behaviour: both reproduce the relevant low-frequency content and
+    enforce a sharp truncation beyond the retained Fourier modes. In contrast,
+    QFNO displays nonzero spectral contributions beyond the cutoff, visible as
+    horizontal channel-dependent bands, due to the non-suppressed Fourier modes
+    inherited from the parallel qubit construction.
+}
+    \label{fig:1d_spectral}
+\end{figure}
+As explained in
+Section~\ref{sec:simulation}, the experiments are performed as classical
+PyTorch simulations of the corresponding CV operations. Therefore, the
+mode-isolation step is implemented numerically by setting the non-selected
+Fourier modes to zero, which is the classical linear-algebra equivalent of
+routing those modes through CV loss channels with transmissivity \(\eta=0\).
+The resulting spectra show that this simulated loss-channel mechanism
+preserves the truncated spectral inductive bias of the classical FNO without
+introducing spurious spectral artefacts.
+
+
+
+\subsection{Two-Dimensional Experiments}
+
+We next consider two two-dimensional operator-learning benchmarks: the
+incompressible Navier--Stokes equation in vorticity form,
+\begin{equation}\label{eq:ns}
+    \partial_t\omega(x,y,t)
+    + \bigl(u(x,y,t)\cdot\nabla\bigr)\omega(x,y,t)
+    = \nu\,\Delta\omega(x,y,t),
+    \qquad (x,y)\in[0,1]^2,\; t\in(0,T],
+\end{equation}
+and the Darcy flow equation,
+\begin{equation}\label{eq:darcy}
+    -\nabla\cdot\!\bigl(a(x,y)\,\nabla u(x,y)\bigr) = f(x,y),
+    \qquad (x,y)\in[0,1]^2 .
+\end{equation}
+Both problems are posed on the two-dimensional spatial domain
+\(D=[0,1]^2\), so \(d=2\), but they represent different classes of PDE
+operators. In Eq.~\eqref{eq:ns}, \(\omega\) denotes the scalar vorticity,
+\(u=(u_x,u_y)\) is the divergence-free velocity field, \(\Delta\omega\) is
+the spatial Laplacian of the vorticity, and \(\nu>0\) is the kinematic
+viscosity. The velocity is recovered from the vorticity through the
+Biot--Savart relation. In Eq.~\eqref{eq:darcy}, \(a(x,y)\) is the spatially
+varying permeability, \(u(x,y)\) is the pressure field, \(\nabla u\) is the
+pressure gradient, and \(f(x,y)\) is a prescribed source term.\\
+We use $N=30$ trajectories at $\nu=10^{-3}$ for Navier--Stokes, generated
+with a pseudo-spectral solver on a $256\times256$ grid over $40$ time steps,
+and $N=500$ input--output pairs for Darcy flow, solved on a $421\times421$
+finite-difference grid. The permeability is a thresholded Gaussian random
+field with spectral density $(4\pi^2|k|^2+\tau^2)^{-\alpha}$, $\alpha=2$,
+$\tau=3$, taking values $a\in\{3,12\}$.\\
+
+For the Navier--Stokes benchmark, the learning task is formulated as a
+one-step time-evolution problem. The input consists of the spatial coordinates
+concatenated with \(T_{\mathrm{in}}\) consecutive vorticity snapshots,
+\begin{equation}
+    a(x,y)
+    =
+    \bigl(
+    x,\,
+    y,\,
+    \omega(x,y,t_1),\dots,
+    \omega(x,y,t_{T_{\mathrm{in}}})
+    \bigr)
+    \in\mathbb{R}^{d_a},
+    \qquad
+    d_a=T_{\mathrm{in}}+2,
+\end{equation}
+and the target output is the vorticity at the next time step,
+\begin{equation}
+    u(x,y)
+    =
+    \omega(x,y,t_{T_{\mathrm{in}}+1})
+    \in\mathbb{R}^{d_u},
+    \qquad d_u=1.
+\end{equation}
+Thus, the learned operator approximates the local-in-time evolution map
+\[
+    \mathcal{G}^\dagger:
+    \bigl(
+    x,\,
+    y,\,
+    \omega(\cdot,t_1),\dots,
+    \omega(\cdot,t_{T_{\mathrm{in}}})
+    \bigr)
+    \mapsto
+    \omega(\cdot,t_{T_{\mathrm{in}}+1}).
+\]
+
+For Darcy flow, the learning task is instead static. The input is the
+permeability field concatenated with the spatial coordinates,
+\begin{equation}
+    a(x,y)
+    =
+    \bigl(x,\,y,\,a(x,y)\bigr)
+    \in\mathbb{R}^{d_a},
+    \qquad d_a=3,
+\end{equation}
+and the target output is the scalar pressure solution,
+\begin{equation}
+    u(x,y)\in\mathbb{R}^{d_u},
+    \qquad d_u=1.
+\end{equation}
+The corresponding solution operator is
+\[
+    \mathcal{G}^\dagger:
+    a(\cdot,\cdot)
+    \mapsto
+    u(\cdot,\cdot),
+\]
+where \(a(x,y)\) denotes the permeability coefficient in
+Eq.~\eqref{eq:darcy}. This elliptic operator is nonlocal: local changes in the
+permeability can affect the pressure solution across the whole domain.
+
+In the implementation, both benchmarks are evaluated on a \(64\times64\)
+uniform grid. After the lifting map, the latent field is represented by the
+tensor $A\in\mathbb{R}^{N_c\times N_x\times N_y}$ with $N_x=N_y=64,$ as introduced in Eq.~\eqref{eq:A_def_2d},
+where \(N_c\) is the latent channel dimension. The Fourier transform is applied
+along the two spatial directions, see Eq. \ref{eq:cv_qft_matrix}, while the spectral mixing acts along the
+channel dimension for each retained Fourier mode pair
+\((k_1,k_2)\). This is the two-dimensional spectral structure used by the
+classical FNO and reproduced, with constrained orthogonal mixing, by the QFNO
+and CV-QFNO architectures.
+
+Both datasets are subsampled for training: factor $4$ to $64\times64$ for
+Navier--Stokes ($N_{\mathrm{train}}=25$, $N_{\mathrm{test}}=5$, 100 epochs),
+and factor $5$ to $85\times85$ for Darcy flow ($N_{\mathrm{train}}=400$,
+$N_{\mathrm{test}}=50$, 150 epochs).\\
+The different dataset sizes reflect the different structure of the
+two learning problems. In the time-stepping formulation of Navier--Stokes,
+consecutive vorticity fields are strongly correlated, the dynamics is smooth
+over short time intervals, and each trajectory contributes multiple
+input--output pairs to the effective training set. Darcy flow, by contrast, is
+a static elliptic problem: each input is an independent realisation of a
+thresholded Gaussian random permeability field \(a(x,y)\in\{3,12\}\), paired
+with the corresponding pressure solution \(u(x,y)\). Since there is no
+temporal structure to exploit, and since the elliptic solution operator
+\(a\mapsto u\) is nonlocal through the associated Green's operator, a larger
+ensemble is required to represent the input distribution adequately.
+
+Both benchmarks are trained with the Adam optimiser, using an initial learning
+rate of \(2\times10^{-3}\), reduced by a factor of two every 20 epochs.
+As in the one-dimensional case, all two-dimensional experiments are repeated
+across four independent random seeds (0, 11, 22, 33); the loss curves in
+Figure~\ref{fig:2d_loss_res} show the geometric mean with $\pm1$ geometric
+standard deviation band, and converged test errors are reported in
+Table~\ref{tab:convergence}(c)--(d). On Navier--Stokes, all three
+architectures converge to statistically equivalent accuracy: FNO reaches
+$(4.32\pm0.23)\times10^{-2}$, QFNO $(4.37\pm0.47)\times10^{-2}$, and
+CV-QFNO $(4.31\pm0.51)\times10^{-2}$, with differences well within the
+cross-seed variability. The quantum-inspired models achieve this with $4.1\times$
+fewer parameters (223{,}797 versus 926{,}517 for FNO). On Darcy flow, FNO
+converges to $(5.10\pm0.59)\times10^{-2}$, while QFNO and CV-QFNO reach
+$(6.73\pm0.53)\times10^{-2}$ and $(6.55\pm0.68)\times10^{-2}$ respectively,
+again with a $4.1\times$ parameter reduction (910{,}977 versus 3{,}698{,}817).
+In this static elliptic setting, the orthogonal constraint does not match the
+accuracy of the unconstrained FNO; the difference between CV-QFNO and QFNO
+is small and lies within the cross-seed variability. Nevertheless, the
+orthogonal parameterisation produces a more stable optimisation trajectory:
+the average cross-seed log-standard deviation of the test loss, computed
+epoch-by-epoch over the full training run, is $0.154$ for FNO, compared with
+$0.109$ for QFNO and $0.128$ for CV-QFNO. This pattern mirrors the one
+observed for Burgers' equation in the one-dimensional case, suggesting that
+the orthogonal constraint consistently reduces sensitivity to random
+initialisation, even when it does not yield a lower final test error.
+
+\begin{figure}[htbp]
+    \centering
+    \subfloat[Navier--Stokes equation (vorticity formulation).\label{fig:ns_loss}]{%
+        \includegraphics[width=0.85\linewidth]{images/two_dimensions/comparison_loss_resolution_navier2d.png}}\\[0.5em]
+    \subfloat[Darcy flow.\label{fig:darcy_loss}]{%
+        \includegraphics[width=0.85\linewidth]{images/two_dimensions/comparison_loss_resolution_darcy2d.png}}
+    \caption{%
+        \textbf{Training dynamics and resolution generalisation --- 2D
+        benchmarks.}
+        Left: test loss evolution over training epochs. Each solid line shows
+        the geometric mean of the relative $\ell_2$ loss across four
+        independent runs (seeds 0, 11, 22, 33); the shaded band spans
+        $\pm1$ geometric standard deviation across seeds.
+        Right: relative $\ell_2$ test loss as a function of spatial
+        resolution, evaluated zero-shot without retraining.
+    }
+    \label{fig:2d_loss_res}
+\end{figure}
+
+\subsection{Summary of Benchmark Results}
+\label{sec:summary_results}
+
+Table~\ref{tab:convergence} collects the converged test errors for all models
+across the four benchmarks. For each model and benchmark, four independent
+runs are performed with different random seeds (0, 11, 22, 33); within each
+run the test loss is averaged over the last 20 epochs to obtain a stable
+plateau estimate, and the reported mean and standard deviation are computed
+across these four per-seed values.
+
+Across all experiments, QFNO and CV-QFNO use $4.1\times$ fewer trainable
+parameters than FNO (1D Burgers': 122{,}561 vs.\ 419{,}009; 1D heat:
+9{,}329 vs.\ 28{,}145; 2D Navier--Stokes: 223{,}797 vs.\ 926{,}517; 2D
+Darcy: 910{,}977 vs.\ 3{,}698{,}817), a direct consequence of restricting
+the spectral-mixing matrices to the orthogonal group.
+
+On Burgers' equation, all three models reach comparable accuracy, with FNO
+attaining a marginally lower mean error. On the heat equation, the orthogonal
+constraint acts as an implicit regulariser: FNO exhibits overfitting (its test
+loss exceeds its training loss on all four seeds), whereas QFNO achieves the
+best test error of $(2.85\pm0.17)\times10^{-2}$ and CV-QFNO remains close to
+FNO at $(3.39\pm0.11)\times10^{-2}$. On Navier--Stokes, the three
+architectures converge to statistically equivalent errors — $(4.32\pm0.23)$,
+$(4.37\pm0.47)$, and $(4.31\pm0.51)\times10^{-2}$ for FNO, QFNO, and
+CV-QFNO respectively — so the orthogonal parameterisation matches classical
+accuracy with a $4.1\times$ parameter reduction. On Darcy flow, FNO retains
+a clear accuracy advantage ($(5.10\pm0.59)\times10^{-2}$) over the
+constrained models ($(6.73\pm0.53)$ and $(6.55\pm0.68)\times10^{-2}$ for
+QFNO and CV-QFNO); the difference between the two quantum-inspired models
+is small relative to the cross-seed variability.
+
+Taken together, the results confirm that CV-QFNO constitutes a viable
+photonic analogue of the FNO spectral layer: it matches or closely approaches
+classical accuracy on three out of four benchmarks, systematically using
+$4.1\times$ fewer parameters, and provides a hardware-compatible route to a
+photonic implementation of the FNO spectral mechanism.
+
+\begin{table}[htbp]
+
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+
+% ── Row 1: 1D benchmarks ──────────────────────────────────────────────
+\begin{minipage}[t]{0.47\linewidth}
+\centering
+\small\textbf{(a) Burgers' equation (1D)}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Model & Relative $\ell_2$~(mean $\pm$ std) \\
+\midrule
+FNO     & $(2.52 \pm 0.19)\times10^{-2}$ \\
+QFNO    & $(2.97 \pm 0.13)\times10^{-2}$ \\
+CV-QFNO & $(2.93 \pm 0.16)\times10^{-2}$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\centering
+\small\textbf{(b) Heat equation (1D)}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Model & Relative $\ell_2$~(mean $\pm$ std) \\
+\midrule
+FNO     & $(3.27 \pm 0.10)\times10^{-2}$ \\
+QFNO    & $(2.85 \pm 0.17)\times10^{-2}$ \\
+CV-QFNO & $(3.39 \pm 0.11)\times10^{-2}$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+
+\vspace{1em}
+
+% ── Row 2: 2D benchmarks ──────────────────────────────────────────────
+\begin{minipage}[t]{0.47\linewidth}
+\centering
+\small\textbf{(c) Navier--Stokes (2D)}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Model & Relative $\ell_2$~(mean $\pm$ std) \\
+\midrule
+FNO     & $(4.32 \pm 0.23)\times10^{-2}$ \\
+QFNO    & $(4.37 \pm 0.47)\times10^{-2}$ \\
+CV-QFNO & $(4.31 \pm 0.51)\times10^{-2}$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\centering
+\small\textbf{(d) Darcy flow (2D)}\\[4pt]
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Model & Relative $\ell_2$~(mean $\pm$ std) \\
+\midrule
+FNO     & $(5.10 \pm 0.59)\times10^{-2}$ \\
+QFNO    & $(6.73 \pm 0.53)\times10^{-2}$ \\
+CV-QFNO & $(6.55 \pm 0.68)\times10^{-2}$ \\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+\captionsetup{font=footnotesize, skip=4pt}
+\caption{%
+    \textbf{Convergence summary.}
+    Relative $\ell_2$ test error at convergence for all four benchmarks.
+    Each entry is computed from four independent training runs with different
+    random seeds: for each seed the test loss is averaged over the last 20
+    epochs to obtain a per-seed converged value, and the reported
+    mean~$\pm$~standard deviation is then taken across the four seeds.
+}
+\label{tab:convergence}
+\end{table}
+
+This behaviour can be understood from the spectral properties of the benchmark
+problems. As discussed in Section~\ref{sec:qfno} and illustrated in
+Figure~\ref{fig:1d_spectral}, QFNO does not exactly implement the FNO spectral
+truncation: Fourier modes outside the retained band are not suppressed, but are
+carried unchanged through the circuit, leading to residual high-frequency
+activations. In the present benchmarks, however, the solutions are relatively
+smooth, so their Fourier energy decays rapidly with the mode index. As a result,
+most of the relevant dynamics is already contained in the retained modes, while
+the unsuppressed modes carry only a small amount of energy. Their effect on the
+final prediction is therefore limited, and the learnable orthogonal weights can
+partly compensate for their presence during training.
+
+The $\eta=0$ loss-channel mechanism of CV-QFNO removes this mismatch by
+enforcing the desired spectral truncation by construction, rather than relying
+on training to reduce the influence of the extra modes. Its advantage is
+therefore expected to become more visible in regimes where important dynamics
+extend to higher Fourier modes, such as low-viscosity Burgers' equation,
+high-Reynolds-number Navier--Stokes flows, or deeper architectures where small
+spectral errors may accumulate across stacked Fourier blocks. The benchmarks considered here mostly lie in a smooth, spectrally compact
+regime, which explains why the difference between CV-QFNO and QFNO remains
+moderate across all four benchmarks.

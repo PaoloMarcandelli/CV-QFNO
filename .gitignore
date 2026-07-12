@@ -1,0 +1,15 @@
+# Byte-compiled / cache
+__pycache__/
+*.pyc
+
+# Claude Code local (per-user) settings — not meant to be shared
+**/.claude/settings.local.json
+
+# Datasets and prediction dumps (regenerate via generate_*.py, darcy_2d.py, ns_2d.py,
+# or via FNO_train.py / train2d_FNO.py which write predictions as .mat files)
+*.mat
+
+# Trained model checkpoints (regenerate via FNO_train.py / train2d_FNO.py)
+One_dimension/model/
+Two_dimensions/darcyflow/model/
+Two_dimensions/navierstokes/model/
